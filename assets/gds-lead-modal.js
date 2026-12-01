@@ -214,6 +214,14 @@
     if (cPc) cPc.checked = false; if (cAnd) cAnd.checked = false;
     window.updateDeviceStyles();
     window.updatePriceSummary();
+    try {
+      if (typeof fbq === 'function') {
+        fbq('track', 'InitiateCheckout', {
+          content_name: presetPkg || 'Simulator Order Modal',
+          content_category: 'Simulator Order'
+        });
+      }
+    } catch (err) {}
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
     setTimeout(function () { var n = document.getElementById('leadFullName'); if (n) n.focus(); }, 80);
@@ -273,6 +281,16 @@
       '(Source: ' + pageName + ')'
     ].filter(Boolean).join('\n');
     var targetWaUrl = 'https://wa.me/8801674091748?text=' + encodeURIComponent(waLines);
+    try {
+      if (typeof fbq === 'function') {
+        fbq('track', 'Lead', {
+          content_name: simText,
+          content_category: 'Simulator Order',
+          value: totalP,
+          currency: 'BDT'
+        });
+      }
+    } catch (err) {}
     window.closeGdsLeadModal();
     setTimeout(function () { window.open(targetWaUrl, '_blank'); }, 120);
   };

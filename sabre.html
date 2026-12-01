@@ -202,6 +202,7 @@
     'https://connect.facebook.net/en_US/fbevents.js');
     fbq('init', '881905844712860');
     fbq('track', 'PageView');
+    fbq('track', 'ViewContent', { content_name: 'Sabre GDS Page', content_category: 'Simulator Product' });
 
     // WhatsApp link clicks: order buttons -> InitiateCheckout (with price), others -> Contact
     document.addEventListener('click', function (e) {

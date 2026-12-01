@@ -39,6 +39,17 @@
     'https://connect.facebook.net/en_US/fbevents.js');
     fbq('init', '881905844712860');
     fbq('track', 'PageView');
+    fbq('track', 'ViewContent', { content_name: 'GDS Live Demo Page', content_category: 'Live Demo' });
+
+    // Direct WhatsApp links (bypassing modal) -> Contact
+    document.addEventListener('click', function (e) {
+        try {
+            var a = e.target && e.target.closest ? e.target.closest('a') : null;
+            if (!a || !a.href) return;
+            if (!/wa\.me|whatsapp\.com|api\.whatsapp/i.test(a.href)) return;
+            fbq('track', 'Contact', { content_name: 'Live Demo WhatsApp' });
+        } catch (err) {}
+    });
     </script>
     <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=881905844712860&ev=PageView&noscript=1"/></noscript>
     <!-- End Meta Pixel Code -->
@@ -1203,6 +1214,14 @@
 
             window.updateDeviceStyles();
             window.updatePriceSummary();
+            try {
+                if (typeof fbq === 'function') {
+                    fbq('track', 'InitiateCheckout', {
+                        content_name: presetPkg || 'Demo Order Modal',
+                        content_category: 'Simulator Order'
+                    });
+                }
+            } catch(err) {}
             modal.style.display = 'flex';
             document.body.style.overflow = 'hidden';
             setTimeout(function(){var n=document.getElementById('leadFullName');if(n)n.focus();},80);
@@ -1274,6 +1293,16 @@
             ].filter(Boolean).join('\n');
 
             var targetWaUrl = 'https://wa.me/8801674091748?text=' + encodeURIComponent(waLines);
+            try {
+                if (typeof fbq === 'function') {
+                    fbq('track', 'Lead', {
+                        content_name: simText,
+                        content_category: 'Simulator Order',
+                        value: totalP,
+                        currency: 'BDT'
+                    });
+                }
+            } catch(err) {}
             window.closeGdsLeadModal();
             setTimeout(function(){ window.open(targetWaUrl, '_blank'); }, 120);
         };
@@ -1666,6 +1695,18 @@
                 iframe.classList.remove('hidden');
                 iframe.src = 'simulators/' + gdsKey + '/index.html';
             }
+
+            window._trackedDemoTabs = window._trackedDemoTabs || {};
+            if (!window._trackedDemoTabs[gdsKey]) {
+                window._trackedDemoTabs[gdsKey] = true;
+                try {
+                    if (typeof fbq === 'function') {
+                        var simCap = gdsKey.charAt(0).toUpperCase() + gdsKey.slice(1);
+                        fbq('trackCustom', 'LiveDemo_View', { simulator: gdsKey, content_name: GDS_TITLES[gdsKey] });
+                        fbq('trackCustom', 'LiveDemo_' + simCap, { simulator: gdsKey, content_name: GDS_TITLES[gdsKey] });
+                    }
+                } catch(e) {}
+            }
         };
 
         window.reloadSimIframe = function() {
@@ -1745,6 +1786,12 @@
                 }
             } catch(e) {}
 
+            try {
+                if (typeof fbq === 'function') {
+                    fbq('trackCustom', 'LiveDemo_Unlock', { page: 'demo.html' });
+                }
+            } catch(e) {}
+
             window.closeTrialGateModal();
 
             var overlay = document.getElementById('simGateOverlay');
@@ -1774,6 +1821,11 @@
             if (event.data.type === 'GDS_TICKET_ISSUED') {
                 try {
                     localStorage.setItem(TRIAL_USED_KEY, 'true');
+                } catch(e) {}
+                try {
+                    if (typeof fbq === 'function') {
+                        fbq('trackCustom', 'LiveDemo_TicketIssued', { simulator: event.data.sim || 'unknown' });
+                    }
                 } catch(e) {}
                 if (countdownTimerInterval) clearInterval(countdownTimerInterval);
                 window.updateTrialBannerUI();
