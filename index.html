@@ -114,6 +114,7 @@
     <link rel="stylesheet" href="assets/css/tailwind.min.css">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" href="https://fonts.gstatic.com/s/hindsiliguri/v14/ijwTs5juQtsyLLR5jN4cxBEoTI7ax9k0.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="https://fonts.gstatic.com/s/hindsiliguri/v14/ijwOs5juQtsyLLR5jN4cxBEoRCf_0uAVKxGv.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     
@@ -528,7 +529,7 @@
         ['pointerdown','keydown','scroll','touchstart'].forEach(function(ev){
             f.addEventListener(ev,loadThirdParty,{once:true,passive:true});
         });
-        f.addEventListener('load',function(){setTimeout(loadThirdParty,2500);},{once:true});
+        f.addEventListener('load',function(){setTimeout(loadThirdParty,4200);},{once:true});
     }(window,document);
     fbq('init', '881905844712860');
     fbq('track', 'PageView');
@@ -2503,7 +2504,9 @@ function copyPaymentNum(text, btnId) {
         }
         setTimeout(typeTerminal, isDeleting ? 30 : 65);
     }
-    document.addEventListener('DOMContentLoaded', typeTerminal);
+    window.addEventListener('load', function () {
+        setTimeout(typeTerminal, 1200);
+    }, { once: true });
 </script>
 
 <!-- Canvas Background Animation Engine (optimized cached dot grid + throttled 30fps) -->
