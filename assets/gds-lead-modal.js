@@ -110,7 +110,7 @@
   /* ── 3. JS Engine ───────────────────────────────────────────────── */
   var MODAL_ID = 'gdsLeadModal';
   var STORAGE_KEY = 'gds_leads_v1';
-  window.GDS_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycby3G_zjritnMYFzWvNwUTN2P4X3Sjkywf5Yy389EJ8Q4Pmb2D64Qosm3a3VAlCUQLRT/exec';
+  window.GDS_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwcm79PxV0PiHPtnfa6mPtuE3ReYaI9lVxXdmBsuPATgi944i9BCmr0DzSWqBcOITpJZg/exec';
 
   function getLeads() {
     try { var r = localStorage.getItem(STORAGE_KEY); return r ? JSON.parse(r) : []; } catch(e) { return []; }
