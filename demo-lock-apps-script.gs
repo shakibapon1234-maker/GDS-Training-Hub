@@ -13,6 +13,17 @@
  * 4. If asked to Authorize (Gmail/MailApp + Sheets permission), click Review permissions -> Allow.
  */
 
+// Change this secret Master Key anytime (kept private inside Google Apps Script server)
+var ADMIN_MASTER_KEY = 'GDS-MASTER-2026';
+
+// Run this function ONCE from the Apps Script Editor toolbar (Select "authorizeMailAndSheets" -> Run)
+// to grant MailApp + SpreadsheetApp permissions!
+function authorizeMailAndSheets() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  Logger.log('Spreadsheet: ' + ss.getName());
+  Logger.log('Remaining daily MailApp quota: ' + MailApp.getRemainingDailyQuota());
+}
+
 function doGet(e) {
   return ContentService.createTextOutput('GDS Leads & Demo Lock Webhook is Active!');
 }
@@ -24,6 +35,11 @@ function doPost(e) {
     var data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var action = String(data.action || '').trim();
     var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // ── ROUTE 0: Admin Master Key Unlock (for owner unlimited testing) ──────
+    if (action === 'admin_unlock') {
+      return handleAdminUnlock(ss, data);
+    }
 
     // ── ROUTE 1: Demo Email OTP & Server-Side 1-Time Lock ──────────────────
     if (action === 'send_otp' || action === 'verify_otp') {
@@ -178,32 +194,39 @@ function handleDemoOtpAction(ss, action, data) {
   var otpSheet = getOrCreateSheet(ss, 'DemoOTPs', ['Email', 'OTP', 'ExpiresAt']);
 
   if (action === 'send_otp') {
-    if (isAlreadyUsed(locksSheet, email, phone, fp)) {
-      return jsonOut({ ok: false, error: 'এই ইমেইল, মোবাইল নম্বর অথবা ডিভাইস দিয়ে ইতিমধ্যেই ১-বার ফ্রি ডেমো ব্যবহার করা হয়েছে।' });
+    if (isAlreadyUsed(locksSheet, email, phone)) {
+      return jsonOut({ ok: false, error: 'এই ইমেইল অথবা WhatsApp নম্বর দিয়ে ইতিমধ্যেই ১-বার ফ্রি ডেমো ব্যবহার করা হয়েছে।' });
     }
     var otp = String(Math.floor(100000 + Math.random() * 900000));
     var expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
     upsertOtp(otpSheet, email, otp, expiresAt);
 
-    MailApp.sendEmail({
-      to: email,
-      subject: 'GDS Training Hub — আপনার ডেমো ভেরিফিকেশন কোড: ' + otp,
-      htmlBody:
-        '<div style="font-family:sans-serif;max-width:480px;margin:auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">' +
-        '<h2 style="margin:0 0 8px;color:#0f172a;">GDS Training Hub — Live Demo OTP</h2>' +
-        '<p style="color:#334155;font-size:14px;">হ্যালো <strong>' + escapeHtml(name || 'শিক্ষার্থী') + '</strong>,</p>' +
-        '<p style="color:#334155;font-size:14px;">আপনার ১-বার ফ্রি লাইভ ডেমো আনলক করার ভেরিফিকেশন কোড হলো:</p>' +
-        '<div style="font-size:28px;font-weight:900;letter-spacing:6px;text-align:center;background:#0f172a;color:#fbbf24;padding:14px;border-radius:8px;margin:16px 0;">' + otp + '</div>' +
-        '<p style="color:#64748b;font-size:12px;">এই কোডটি ১০ মিনিটের জন্য কার্যকর থাকবে এবং প্রতিটি ইমেইলে শুধুমাত্র ১-বার ফ্রি ট্রায়াল চালু হবে।</p>' +
-        '</div>'
-    });
+    try {
+      MailApp.sendEmail({
+        to: email,
+        subject: 'GDS Training Hub — আপনার ডেমো ভেরিফিকেশন কোড: ' + otp,
+        htmlBody:
+          '<div style="font-family:sans-serif;max-width:480px;margin:auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">' +
+          '<h2 style="margin:0 0 8px;color:#0f172a;">GDS Training Hub — Live Demo OTP</h2>' +
+          '<p style="color:#334155;font-size:14px;">হ্যালো <strong>' + escapeHtml(name || 'শিক্ষার্থী') + '</strong>,</p>' +
+          '<p style="color:#334155;font-size:14px;">আপনার ১-বার ফ্রি লাইভ ডেমো আনলক করার ভেরিফিকেশন কোড হলো:</p>' +
+          '<div style="font-size:28px;font-weight:900;letter-spacing:6px;text-align:center;background:#0f172a;color:#fbbf24;padding:14px;border-radius:8px;margin:16px 0;">' + otp + '</div>' +
+          '<p style="color:#64748b;font-size:12px;">এই কোডটি ১০ মিনিটের জন্য কার্যকর থাকবে এবং প্রতিটি ইমেইলে শুধুমাত্র ১-বার ফ্রি ট্রায়াল চালু হবে।</p>' +
+          '</div>'
+      });
+    } catch (mailErr) {
+      return jsonOut({
+        ok: false,
+        error: 'ইমেইল পাঠানো যায়নি — Apps Script-এ authorizeMailAndSheets রান করে Mail পারমিশন Allow করুন। (' + mailErr.message + ')'
+      });
+    }
 
     return jsonOut({ ok: true });
   }
 
   if (action === 'verify_otp') {
-    if (isAlreadyUsed(locksSheet, email, phone, fp)) {
-      return jsonOut({ ok: false, error: 'এই ইমেইল, মোবাইল নম্বর অথবা ডিভাইস দিয়ে ইতিমধ্যেই ১-বার ফ্রি ডেমো ব্যবহার করা হয়েছে।' });
+    if (isAlreadyUsed(locksSheet, email, phone)) {
+      return jsonOut({ ok: false, error: 'এই ইমেইল অথবা WhatsApp নম্বর দিয়ে ইতিমধ্যেই ১-বার ফ্রি ডেমো ব্যবহার করা হয়েছে।' });
     }
     var code = String(data.otp || '').trim();
     if (!verifyAndConsumeOtp(otpSheet, email, code)) {
@@ -225,13 +248,18 @@ function getOrCreateSheet(ss, name, headers) {
   return sheet;
 }
 
-function isAlreadyUsed(sheet, email, phone, fp) {
+function normalizePhoneTail(p) {
+  var digits = String(p || '').replace(/\D/g, '');
+  return digits.length > 10 ? digits.slice(-10) : digits;
+}
+
+function isAlreadyUsed(sheet, email, phone) {
+  var targetTail = normalizePhoneTail(phone);
   var rows = sheet.getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) {
     var rEmail = String(rows[i][1] || '').trim().toLowerCase();
-    var rPhone = String(rows[i][2] || '').replace(/\D/g, '');
-    var rFp = String(rows[i][4] || '').trim();
-    if (rEmail === email || (phone && rPhone === phone) || (fp && fp !== 'FP-UNKNOWN' && rFp === fp)) {
+    var rTail = normalizePhoneTail(rows[i][2]);
+    if (rEmail === email || (targetTail && rTail && rTail === targetTail)) {
       return true;
     }
   }
@@ -265,6 +293,46 @@ function verifyAndConsumeOtp(sheet, email, code) {
 
 function escapeHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function handleAdminUnlock(ss, data) {
+  var providedKey = String(data.masterKey || '').trim();
+  if (!providedKey || providedKey !== ADMIN_MASTER_KEY) {
+    return jsonOut({ ok: false, adminVerified: false, error: 'মাস্টার কী সঠিক নয়!' });
+  }
+
+  if (data.clearServerLock) {
+    var email = String(data.email || '').trim().toLowerCase();
+    var fp = String(data.fingerprint || '').trim();
+    clearAdminFromDemoLocks(ss, email, fp);
+  }
+
+  return jsonOut({ ok: true, adminVerified: true });
+}
+
+function clearAdminFromDemoLocks(ss, email, fp) {
+  var locksSheet = ss.getSheetByName('DemoLocks');
+  if (locksSheet && (email || (fp && fp !== 'FP-UNKNOWN'))) {
+    var rows = locksSheet.getDataRange().getValues();
+    for (var i = rows.length - 1; i >= 1; i--) {
+      var rEmail = String(rows[i][1] || '').trim().toLowerCase();
+      var rFp = String(rows[i][4] || '').trim();
+      if ((email && rEmail === email) || (fp && fp !== 'FP-UNKNOWN' && rFp === fp)) {
+        locksSheet.deleteRow(i + 1);
+      }
+    }
+  }
+  if (email) {
+    var otpSheet = ss.getSheetByName('DemoOTPs');
+    if (otpSheet) {
+      var oRows = otpSheet.getDataRange().getValues();
+      for (var j = oRows.length - 1; j >= 1; j--) {
+        if (String(oRows[j][0] || '').trim().toLowerCase() === email) {
+          otpSheet.deleteRow(j + 1);
+        }
+      }
+    }
+  }
 }
 
 function jsonOut(obj) {

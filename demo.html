@@ -953,6 +953,84 @@
         </div>
     </div>
 
+    <!-- Admin Master Key Unlock Modal (Owner Unlimited Testing) -->
+    <div id="gdsAdminKeyModal" class="fixed inset-0 z-[130] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 hidden">
+        <div class="bg-[#0b1528] border border-purple-500/45 rounded-2xl max-w-md w-full p-6 text-left shadow-2xl relative space-y-4">
+            <button
+                type="button"
+                onclick="window.closeAdminMasterModal()"
+                class="absolute top-4 right-4 text-slate-300 hover:text-white p-1 text-lg cursor-pointer"
+                title="বন্ধ করুন"
+            >
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-300 flex items-center justify-center text-xl flex-shrink-0">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-black text-white">অ্যাডমিন মাস্টার কী আনলক</h3>
+                    <p class="text-[11px] text-purple-300 font-semibold">সার্ভার-ভেরিফায়েড আনলিমিটেড টেস্ট মোড</p>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label for="adminMasterKeyInput" class="block text-xs font-bold text-slate-300 mb-1.5">
+                        মাস্টার কী (Master Key) *
+                    </label>
+                    <input
+                        id="adminMasterKeyInput"
+                        type="password"
+                        autocomplete="off"
+                        onkeydown="if(event.key==='Enter'){event.preventDefault();window.submitAdminMasterUnlock();}"
+                        placeholder="আপনার গোপন মাস্টার কী লিখুন..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-400 outline-none text-sm text-white font-mono"
+                    >
+                </div>
+
+                <div>
+                    <label for="adminClearEmailInput" class="block text-xs font-bold text-slate-300 mb-1.5">
+                        ইমেইল রিসেট <span class="text-slate-400 font-normal">(ঐচ্ছিক — আগে টেস্ট করা ইমেইল ক্লিয়ার করতে)</span>
+                    </label>
+                    <input
+                        id="adminClearEmailInput"
+                        type="email"
+                        placeholder="যেমন: your@gmail.com"
+                        class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-400 outline-none text-xs text-white"
+                    >
+                </div>
+
+                <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-200 p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 select-none">
+                    <input type="checkbox" id="adminClearServerLock" checked class="mt-0.5 w-4 h-4 accent-purple-500">
+                    <span>এই ডিভাইস ও ইমেইলের আগের সার্ভার লক (DemoLocks) রিসেট করে আনলিমিটেড টেস্ট মোড চালু করুন</span>
+                </label>
+
+                <div id="adminKeyNotice" class="hidden text-xs font-semibold px-3 py-2 rounded-lg bg-red-500/15 border border-red-500/40 text-red-300"></div>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+                <button
+                    id="btnAdminMasterUnlock"
+                    type="button"
+                    onclick="window.submitAdminMasterUnlock()"
+                    class="flex-1 bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white font-black text-xs sm:text-sm py-3 px-4 rounded-xl transition cursor-pointer flex items-center justify-center gap-2 shadow-lg"
+                >
+                    <i class="fa-solid fa-unlock-keyhole"></i>
+                    <span>মাস্টার আনলক করুন</span>
+                </button>
+                <button
+                    type="button"
+                    onclick="window.closeAdminMasterModal()"
+                    class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer"
+                >
+                    বাতিল
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ========================================== -->
     <!-- GDS Lead Modal (Google Sheets + WhatsApp) -->
     <!-- ========================================== -->
@@ -1387,7 +1465,26 @@
         var COOKIE_LOCK_NAME = 'gds_dt_lock';
         var IDB_NAME = 'gds_demo_lock_db';
         var IDB_STORE = 'locks';
+        var ADMIN_ACTIVE_KEY = 'gds_admin_master_active';
         var TRIAL_DURATION_MS = 60 * 60 * 1000; // 1 hour (60 minutes) max session
+
+        function isAdminModeActive() {
+            try {
+                return localStorage.getItem(ADMIN_ACTIVE_KEY) === 'true';
+            } catch(e) { return false; }
+        }
+
+        function refreshAdminSessionClock() {
+            if (!isAdminModeActive()) return;
+            var nowTs = Date.now();
+            try {
+                localStorage.removeItem(TRIAL_USED_KEY);
+                localStorage.setItem(TRIAL_UNLOCKED_KEY, 'true');
+                localStorage.setItem(TRIAL_START_TIME_KEY, String(nowTs));
+            } catch(e) {}
+            idbUsedCache = false;
+            setCookieLock('start:' + nowTs);
+        }
 
         // Server-Side Email OTP + Cross-Browser Lock (unified Google Apps Script Web App URL)
         window.GDS_DEMO_LOCK_URL = window.GDS_GOOGLE_SHEET_URL || 'https://script.google.com/macros/s/AKfycby3G_zjritnMYFzWvNwUTN2P4X3Sjkywf5Yy389EJ8Q4Pmb2D64Qosm3a3VAlCUQLRT/exec';
@@ -1537,6 +1634,7 @@
         }
 
         function isTrialUsedSync() {
+            if (isAdminModeActive()) return false;
             if (idbUsedCache) return true;
             try {
                 if (localStorage.getItem(TRIAL_USED_KEY) === 'true') return true;
@@ -1559,6 +1657,7 @@
         }
 
         function isTrialUnlockedSync() {
+            if (isAdminModeActive()) return true;
             if (isTrialUsedSync()) return false;
             try {
                 if (localStorage.getItem(TRIAL_UNLOCKED_KEY) === 'true') return true;
@@ -1569,6 +1668,7 @@
         }
 
         function markTrialUsedEverywhere(emailOpt) {
+            if (isAdminModeActive()) return;
             idbUsedCache = true;
             try { localStorage.setItem(TRIAL_USED_KEY, 'true'); } catch(e) {}
             setCookieLock('used');
@@ -1578,6 +1678,7 @@
         }
 
         function getTrialRemainingMs() {
+            if (isAdminModeActive()) return TRIAL_DURATION_MS;
             if (isTrialUsedSync()) return 0;
             var startTime = getStartTimeSync();
             if (!startTime) {
@@ -1695,12 +1796,23 @@
             }
         }
 
+        function showOtpInlineStatus(msg, isError) {
+            var status = document.getElementById('demoOtpStatus');
+            if (status) {
+                status.textContent = msg;
+                status.className = isError
+                    ? 'text-[11px] font-semibold text-red-300 bg-red-500/10 border border-red-500/35 rounded-lg px-2.5 py-1.5'
+                    : 'text-[11px] font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/35 rounded-lg px-2.5 py-1.5';
+                status.classList.remove('hidden');
+            }
+        }
+
         window.sendDemoOtpCode = function() {
             if (!window.GDS_DEMO_LOCK_URL) return;
             var info = readIdentityInputs();
-            if (!info.validName) { showGateNotice('অনুগ্রহ করে আপনার পুরো নাম লিখুন।'); return; }
-            if (!info.validEmail) { showGateNotice('সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@gmail.com)।'); return; }
-            if (!info.validPhone) { showGateNotice('সঠিক WhatsApp / মোবাইল নম্বর লিখুন।'); return; }
+            if (!info.validName) { showOtpInlineStatus('অনুগ্রহ করে আপনার পুরো নাম লিখুন।', true); showGateNotice('অনুগ্রহ করে আপনার পুরো নাম লিখুন।'); return; }
+            if (!info.validEmail) { showOtpInlineStatus('সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@gmail.com)।', true); showGateNotice('সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@gmail.com)।'); return; }
+            if (!info.validPhone) { showOtpInlineStatus('সঠিক WhatsApp / মোবাইল নম্বর লিখুন।', true); showGateNotice('সঠিক WhatsApp / মোবাইল নম্বর লিখুন।'); return; }
 
             var btn = document.getElementById('btnSendDemoOtp');
             var status = document.getElementById('demoOtpStatus');
@@ -1720,21 +1832,22 @@
             })
             .then(function(r) { return r.json(); })
             .then(function(res) {
-                if (btn) { btn.disabled = false; btn.textContent = 'আবার পাঠান'; }
                 if (!res || !res.ok) {
-                    showGateNotice((res && res.error) || 'এই ইমেইল বা ডিভাইস দিয়ে আগেই ডেমো ব্যবহার করা হয়েছে।');
+                    if (btn) { btn.disabled = false; btn.textContent = 'ইমেইলে কোড পাঠান'; }
+                    var errText = (res && res.error) || 'এই ইমেইল বা WhatsApp নম্বর দিয়ে আগেই ডেমো ব্যবহার করা হয়েছে।';
+                    showOtpInlineStatus('⚠️ ' + errText, true);
+                    showGateNotice(errText);
                     return;
                 }
+                if (btn) { btn.disabled = false; btn.textContent = 'আবার পাঠান'; }
                 otpSentForEmail = info.email;
-                if (status) {
-                    status.textContent = '✓ আপনার ইমেইলে (' + info.email + ') ৬ সংখ্যার কোড পাঠানো হয়েছে (ইনবক্স বা Spam চেক করুন)।';
-                    status.classList.remove('hidden');
-                }
+                showOtpInlineStatus('✓ আপনার ইমেইলে (' + info.email + ') ৬ সংখ্যার কোড পাঠানো হয়েছে (ইনবক্স বা Spam চেক করুন)।', false);
                 var notice = document.getElementById('gateHelpNotice');
                 if (notice) notice.classList.add('hidden');
             })
             .catch(function() {
                 if (btn) { btn.disabled = false; btn.textContent = 'ইমেইলে কোড পাঠান'; }
+                showOtpInlineStatus('⚠️ সার্ভারে সংযোগ করা যায়নি। একটু পরে আবার চেষ্টা করুন।', true);
                 showGateNotice('সার্ভারে সংযোগ করা যায়নি। একটু পরে আবার চেষ্টা করুন।');
             });
         };
@@ -1966,7 +2079,9 @@
 
             var isUnlocked = isTrialUnlockedSync();
             var isUsed = isTrialUsedSync();
-            if (isUnlocked && getTrialRemainingMs() <= 0) {
+            if (isAdminModeActive()) {
+                refreshAdminSessionClock();
+            } else if (isUnlocked && getTrialRemainingMs() <= 0) {
                 isUsed = true;
                 markTrialUsedEverywhere();
             }
@@ -2010,6 +2125,7 @@
 
         window.reloadSimIframe = function() {
             if (!window.currentGdsTab || isTrialUsedSync() || !isTrialUnlockedSync()) return;
+            if (isAdminModeActive()) refreshAdminSessionClock();
             var iframe = document.getElementById('simIframe');
             if (iframe) iframe.src = 'simulators/' + window.currentGdsTab + '/index.html';
         };
@@ -2241,7 +2357,19 @@
 
             if (!banner) return;
 
-            if (isUsed) {
+            if (isAdminModeActive()) {
+                banner.className = 'p-3.5 sm:p-4 rounded-xl border border-purple-500/45 bg-purple-950/35 backdrop-blur flex flex-col sm:flex-row items-center justify-between gap-3 text-left';
+                if (dot) dot.className = 'w-3 h-3 rounded-full bg-purple-400 animate-pulse flex-shrink-0';
+                if (title) title.textContent = '🔑 অ্যাডমিন মাস্টার মোড চালু (Unlimited Test):';
+                if (desc) desc.textContent = 'টাইম ও ইমেইল OTP লক ছাড়াই সব সিমুলেটর আনলিমিটেড টেস্ট করুন। টিকিট ইস্যু করলেও আপনার ব্রাউজার লক হবে না।';
+                if (actions) {
+                    actions.innerHTML =
+                        '<span class="text-[11px] font-mono px-2.5 py-1 rounded-md bg-purple-500/20 text-purple-200 border border-purple-400/40 font-bold">🔑 ADMIN MODE</span>' +
+                        '<button type="button" onclick="window.exitAdminMasterMode()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-xs transition cursor-pointer">' +
+                            '🔒 স্টুডেন্ট মোডে ফিরুন' +
+                        '</button>';
+                }
+            } else if (isUsed) {
                 banner.className = 'p-3.5 sm:p-4 rounded-xl border border-amber-500/40 bg-amber-950/40 backdrop-blur flex flex-col sm:flex-row items-center justify-between gap-3 text-left';
                 if (dot) dot.className = 'w-3 h-3 rounded-full bg-amber-400 flex-shrink-0';
                 if (title) title.textContent = '🔒 আপনার ১-বার ফ্রি ট্রায়াল সেশন সম্পন্ন হয়েছে:';
@@ -2251,7 +2379,10 @@
                         '<a href="https://wa.me/8801674091748?text=' + encodeURIComponent('হ্যালো, আমি GDS Training Hub এর ডেমো ট্রায়াল শেষ করেছি। ৩টি কমপ্লিট বান্ডেল (Windows + Android) ৫,০০০ টাকায় কিনতে চাই।') + '" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition flex items-center gap-1.5 shadow-md">' +
                             '<i class="fa-brands fa-whatsapp text-sm"></i>' +
                             '<span>ফুল বান্ডেল অর্ডার (৳ ৫,০০০)</span>' +
-                        '</a>';
+                        '</a>' +
+                        '<button type="button" onclick="window.openAdminMasterModal()" title="Admin Master Unlock" class="px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-purple-900/60 text-slate-300 hover:text-purple-200 border border-slate-700 text-xs transition cursor-pointer">' +
+                            '<i class="fa-solid fa-key"></i>' +
+                        '</button>';
                 }
                 if (gateIcon) gateIcon.innerHTML = '<i class="fa-solid fa-lock text-white"></i>';
                 if (gateTitle) gateTitle.textContent = 'আপনার ১-বার ফ্রি ট্রায়াল সম্পন্ন হয়েছে';
@@ -2263,7 +2394,9 @@
                             '<span>ফুল ভার্সন অর্ডার করুন (৳ ৫,০০০)</span>' +
                         '</a>';
                 }
-                if (gateFoot) gateFoot.textContent = '🔒 ফ্রি ট্রায়াল লক করা হয়েছে — পুনরায় অ্যাক্সেসের জন্য ফুল লাইসেন্স নিন';
+                if (gateFoot) {
+                    gateFoot.innerHTML = '🔒 ফ্রি ট্রায়াল লক করা হয়েছে — পুনরায় অ্যাক্সেসের জন্য ফুল লাইসেন্স নিন · <button type="button" onclick="window.openAdminMasterModal()" class="underline text-slate-300 hover:text-purple-300 cursor-pointer">🔑 অ্যাডমিন আনলক</button>';
+                }
             } else if (isUnlocked) {
                 banner.className = 'p-3.5 sm:p-4 rounded-xl border border-sky-500/30 bg-sky-950/40 backdrop-blur flex flex-col sm:flex-row items-center justify-between gap-3 text-left';
                 if (dot) dot.className = 'w-3 h-3 rounded-full bg-emerald-400 animate-pulse flex-shrink-0';
@@ -2328,11 +2461,142 @@
             window.updateTrialBannerUI();
         };
 
-        // Close trial gate / locked modal on Escape or backdrop click
+        window.openAdminMasterModal = function() {
+            var modal = document.getElementById('gdsAdminKeyModal');
+            var notice = document.getElementById('adminKeyNotice');
+            var keyInput = document.getElementById('adminMasterKeyInput');
+            var emailInput = document.getElementById('adminClearEmailInput');
+            if (notice) notice.classList.add('hidden');
+            if (keyInput) keyInput.value = '';
+            if (emailInput && !emailInput.value) {
+                try { emailInput.value = localStorage.getItem(TRIAL_EMAIL_KEY) || ''; } catch(e) {}
+            }
+            if (modal) {
+                modal.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+                setTimeout(function() { if (keyInput) keyInput.focus(); }, 60);
+            }
+        };
+
+        window.closeAdminMasterModal = function() {
+            var modal = document.getElementById('gdsAdminKeyModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
+        };
+
+        window.submitAdminMasterUnlock = function() {
+            var keyInput = document.getElementById('adminMasterKeyInput');
+            var emailInput = document.getElementById('adminClearEmailInput');
+            var clearChk = document.getElementById('adminClearServerLock');
+            var notice = document.getElementById('adminKeyNotice');
+            var btn = document.getElementById('btnAdminMasterUnlock');
+
+            var masterKey = (keyInput && keyInput.value || '').trim();
+            var clearEmail = normalizeEmail(emailInput && emailInput.value);
+            var clearServerLock = !!(clearChk && clearChk.checked);
+
+            if (!masterKey) {
+                if (notice) { notice.textContent = 'মাস্টার কী লিখুন।'; notice.classList.remove('hidden'); }
+                return;
+            }
+            if (!window.GDS_DEMO_LOCK_URL) {
+                if (notice) { notice.textContent = 'সার্ভার URL কনফিগার করা নেই।'; notice.classList.remove('hidden'); }
+                return;
+            }
+
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>যাচাই হচ্ছে...</span>'; }
+            if (notice) notice.classList.add('hidden');
+
+            fetch(window.GDS_DEMO_LOCK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'admin_unlock',
+                    masterKey: masterKey,
+                    clearServerLock: clearServerLock,
+                    email: clearEmail,
+                    fingerprint: getBrowserFingerprint()
+                })
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(res) {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-unlock-keyhole"></i><span>মাস্টার আনলক করুন</span>'; }
+                if (!res || !res.ok || res.adminVerified !== true) {
+                    var errMsg = (res && res.error)
+                        ? res.error
+                        : (res && res.ok ? 'Apps Script-এ নতুন Master Key আপডেট ডিপ্লয় করা হয়নি (demo-lock-apps-script.gs)।' : 'মাস্টার কী সঠিক নয়!');
+                    if (notice) { notice.textContent = errMsg; notice.classList.remove('hidden'); }
+                    return;
+                }
+
+                var nowTs = Date.now();
+                idbUsedCache = false;
+                idbUsedEmailsCache = [];
+                try {
+                    localStorage.removeItem(TRIAL_USED_KEY);
+                    localStorage.removeItem(USED_EMAILS_KEY);
+                    localStorage.setItem(ADMIN_ACTIVE_KEY, 'true');
+                    localStorage.setItem(TRIAL_UNLOCKED_KEY, 'true');
+                    localStorage.setItem(TRIAL_START_TIME_KEY, String(nowTs));
+                } catch(e) {}
+                setCookieLock('start:' + nowTs);
+                idbWriteState({ used: false, unlocked: true, startTime: nowTs, usedEmails: [] });
+
+                window.closeAdminMasterModal();
+                window.closeTimeExpiredModal();
+                window.closeTrialGateModal();
+
+                var overlay = document.getElementById('simGateOverlay');
+                var container = document.getElementById('simIframeContainer');
+                if (overlay) overlay.classList.add('hidden');
+                if (container) container.classList.remove('hidden');
+
+                window.updateTrialBannerUI();
+                if (window.currentGdsTab) {
+                    window.switchGdsDemoTab(window.currentGdsTab);
+                } else {
+                    var promptEl = document.getElementById('simSelectPrompt');
+                    var iframe = document.getElementById('simIframe');
+                    if (promptEl) promptEl.classList.remove('hidden');
+                    if (iframe) iframe.classList.add('hidden');
+                }
+            })
+            .catch(function() {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-unlock-keyhole"></i><span>মাস্টার আনলক করুন</span>'; }
+                if (notice) { notice.textContent = 'সার্ভারে সংযোগ করা যায়নি। ইন্টারনেট বা Apps Script চেক করুন।'; notice.classList.remove('hidden'); }
+            });
+        };
+
+        window.exitAdminMasterMode = function() {
+            idbUsedCache = false;
+            idbUsedEmailsCache = [];
+            try {
+                localStorage.removeItem(ADMIN_ACTIVE_KEY);
+                localStorage.removeItem(TRIAL_USED_KEY);
+                localStorage.removeItem(TRIAL_UNLOCKED_KEY);
+                localStorage.removeItem(TRIAL_START_TIME_KEY);
+                localStorage.removeItem(USED_EMAILS_KEY);
+            } catch(e) {}
+            try {
+                document.cookie = COOKIE_LOCK_NAME + '=; max-age=0; path=/; SameSite=Lax';
+            } catch(e) {}
+            idbWriteState({ used: false, unlocked: false, startTime: null, usedEmails: [] });
+            window.location.href = window.location.pathname;
+        };
+
+        // Close trial gate / locked modal / admin modal on Escape, Ctrl+Shift+M or backdrop click
         document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.shiftKey && (e.key === 'M' || e.key === 'm')) {
+                e.preventDefault();
+                window.openAdminMasterModal();
+                return;
+            }
             if (e.key === 'Escape') {
                 window.closeTrialGateModal();
                 window.closeDemoLockedModal();
+                window.closeAdminMasterModal();
             }
         });
 
@@ -2345,21 +2609,38 @@
             if (lockedModal && !lockedModal.classList.contains('hidden') && e.target === lockedModal) {
                 window.closeDemoLockedModal();
             }
+            var adminModal = document.getElementById('gdsAdminKeyModal');
+            if (adminModal && !adminModal.classList.contains('hidden') && e.target === adminModal) {
+                window.closeAdminMasterModal();
+            }
         });
 
         document.addEventListener('DOMContentLoaded', function() {
+            if (isAdminModeActive()) {
+                refreshAdminSessionClock();
+            }
+
             var isUnlocked = isTrialUnlockedSync();
             var isUsed = isTrialUsedSync();
 
             var remaining = getTrialRemainingMs();
-            if (isUnlocked && remaining <= 0) {
+            if (!isAdminModeActive() && isUnlocked && remaining <= 0) {
                 markTrialUsedEverywhere();
                 isUsed = true;
             }
 
             window.updateTrialBannerUI();
 
-            if (isUsed) {
+            if (isAdminModeActive()) {
+                var overlayAdm = document.getElementById('simGateOverlay');
+                var containerAdm = document.getElementById('simIframeContainer');
+                var promptAdm = document.getElementById('simSelectPrompt');
+                var iframeAdm = document.getElementById('simIframe');
+                if (overlayAdm) overlayAdm.classList.add('hidden');
+                if (containerAdm) containerAdm.classList.remove('hidden');
+                if (promptAdm) promptAdm.classList.remove('hidden');
+                if (iframeAdm) iframeAdm.classList.add('hidden');
+            } else if (isUsed) {
                 enforceExpiredUI();
             } else if (isUnlocked) {
                 startCountdownTicker();
@@ -2373,15 +2654,22 @@
                 if (iframe) iframe.classList.add('hidden');
             } else {
                 setTimeout(function() {
-                    if (!isTrialUsedSync() && !isTrialUnlockedSync()) {
+                    if (!isTrialUsedSync() && !isTrialUnlockedSync() && !isAdminModeActive()) {
                         window.openTrialGateModal(false);
                     }
                 }, 600);
             }
 
+            try {
+                var qs = new URLSearchParams(window.location.search);
+                if (qs.get('admin') === '1' || window.location.hash === '#admin') {
+                    window.openAdminMasterModal();
+                }
+            } catch(e) {}
+
             // Async IndexedDB recovery check: re-locks immediately if localStorage/cookies were cleared
             idbReadState(function(state) {
-                if (!state) return;
+                if (!state || isAdminModeActive()) return;
                 if (Array.isArray(state.usedEmails)) idbUsedEmailsCache = state.usedEmails;
                 var expiredByIdb = state.startTime && (Date.now() - state.startTime >= TRIAL_DURATION_MS);
                 if (state.used || expiredByIdb) {
@@ -2404,6 +2692,9 @@
     <!-- Independent Simulator Disclaimer -->
     <div class="max-w-7xl mx-auto px-4 pb-6 text-center text-[11px] text-slate-300">
         এটি একটি স্বতন্ত্র GDS ট্রেনিং সিমুলেটর (Independent GDS Training Simulator)। কোনো অফিশিয়াল এয়ারলাইন বা লাইভ GDS প্রোডাকশন সিস্টেমের সাথে এর কোনো সংযোগ নেই এবং এটি কোনো চাকরির নিশ্চয়তা দেয় না।
+        <button type="button" onclick="window.openAdminMasterModal()" title="Admin Master Unlock" class="ml-2 inline-flex items-center gap-1 text-[10px] text-slate-500 hover:text-purple-300 transition cursor-pointer">
+            <i class="fa-solid fa-key"></i> Admin
+        </button>
     </div>
 
     <!-- Cookie Consent Banner -->
