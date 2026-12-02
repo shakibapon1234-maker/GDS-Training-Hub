@@ -16,12 +16,13 @@ window.sbClearTerminal = sbClearTerminal;
    Independent educational tool — no affiliation with Sabre Corporation.
    ========================================================================= */
 
-let panelOpen = true;
+let panelOpen = false;
 let sbCurrentPanelView = 'summary';
 function togglePanel() {
   panelOpen = !panelOpen;
   document.getElementById('sidePanel').classList.toggle('collapsed', !panelOpen);
 }
+window.togglePanel = togglePanel;
 
 const SB_WORKFLOW_ITEMS = [
   'Documents And Messaging',

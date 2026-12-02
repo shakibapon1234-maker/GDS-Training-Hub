@@ -187,6 +187,11 @@ Reissue এবং Refund শুধুমাত্র ফুল ভার্স�
     document.body.insertBefore(banner, document.body.firstChild);
     const bodyPad = parseInt(document.body.style.paddingTop) || 0;
     document.body.style.paddingTop = (bodyPad + 36) + 'px';
+    const ws = document.querySelector('.workspace');
+    if (ws) {
+      ws.style.height = 'calc(100vh - 104px)';
+      ws.style.maxHeight = 'calc(100vh - 104px)';
+    }
   }
 
   /* ── Ticket Issue detection ── */

@@ -444,8 +444,8 @@
   }
   .sb-avail-row{
     display:grid;
-    grid-template-columns:58px 48px minmax(340px,1fr) 86px 72px 82px 48px 28px 96px 36px;
-    min-width:1010px;
+    grid-template-columns:52px 44px minmax(220px,1fr) 78px 66px 76px 42px 24px 86px 32px;
+    min-width:860px;
     align-items:center;
     gap:8px;
     padding:8px 12px;
@@ -1336,7 +1336,7 @@
     <div class="cmd-input-wrap">
       <input type="text" id="cmdInput" placeholder="TYPE COMMAND HERE" autocomplete="off">
     </div>
-    <button class="cmd-icon-btn" title="Expand">⤢</button>
+    <button class="cmd-icon-btn" type="button" onclick="togglePanel()" title="Toggle Side Panel">⤢</button>
     <button class="cmd-text-btn" type="button" onclick="sbClearTerminal()" title="Clear Terminal (Alt+Backspace)">Clear</button>
     <button class="cmd-text-btn" type="button" onclick="if(typeof sbCloseJrMask==='function') sbCloseJrMask();">Esc</button>
     <button class="send-btn" onclick="sendCmd()">Send</button>
@@ -1380,7 +1380,7 @@
   <div class="main-split">
     <div class="term-area" id="termArea"><span class="ph">— কমান্ড টাইপ করে Send চাপুন —</span></div>
 
-    <div class="side-panel" id="sidePanel">
+    <div class="side-panel collapsed" id="sidePanel">
       <div class="panel-status">
         <div class="pnr-line" id="panelPnrLine">3MUL.3MUL</div>
         <div class="no-msg" id="panelMsg">NO MESSAGE</div>

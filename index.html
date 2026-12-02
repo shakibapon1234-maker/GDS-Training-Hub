@@ -508,18 +508,32 @@
         @keyframes gdsLogoSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         .gds-logo-spin { animation: gdsLogoSpin 10s linear infinite; }
     </style>
-    <!-- Meta Pixel Code (GDS Training Hub) -->
+    <!-- Meta Pixel Code (GDS Training Hub) + Deferred Analytics Loader -->
     <script>
-    !function(f,b,e,v,n,t,s)
-    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-    n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t,s)}(window, document,'script',
-    'https://connect.facebook.net/en_US/fbevents.js');
+    !function(f,b){
+        if(!f.fbq){
+            var n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];
+        }
+        f.dataLayer=f.dataLayer||[];
+        f.gtag=f.gtag||function(){f.dataLayer.push(arguments);};
+        var loaded=false;
+        function loadThirdParty(){
+            if(loaded)return;loaded=true;
+            var px=b.createElement('script');px.async=!0;px.src='https://connect.facebook.net/en_US/fbevents.js';
+            b.head.appendChild(px);
+            var ga=b.createElement('script');ga.async=!0;ga.src='https://www.googletagmanager.com/gtag/js?id=G-HCWBV0EZ04';
+            b.head.appendChild(ga);
+        }
+        ['pointerdown','keydown','scroll','touchstart'].forEach(function(ev){
+            f.addEventListener(ev,loadThirdParty,{once:true,passive:true});
+        });
+        f.addEventListener('load',function(){setTimeout(loadThirdParty,2500);},{once:true});
+    }(window,document);
     fbq('init', '881905844712860');
     fbq('track', 'PageView');
+    gtag('js', new Date());
+    gtag('config', 'G-HCWBV0EZ04');
 
     // WhatsApp link clicks: order buttons -> InitiateCheckout (with price), others -> Contact
     document.addEventListener('click', function (e) {
@@ -568,14 +582,6 @@
             });
         } catch (err) {}
     });
-    </script>
-    <!-- Google Analytics 4 -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HCWBV0EZ04"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-HCWBV0EZ04');
     </script>
 </head>
 <body class="selection:bg-amber-500 selection:text-black">
@@ -2425,7 +2431,7 @@ function copyPaymentNum(text, btnId) {
         }
     }
 
-    // Lazy load hero video on desktop after critical render (mobile loads on user tap to save 5.2MB bandwidth)
+    // Lazy load hero video on desktop after critical render & settle (mobile loads on user tap)
     function initHeroVideo() {
         if (window.innerWidth < 768) return;
         var v = document.getElementById('heroActiveVideo');
@@ -2436,12 +2442,15 @@ function copyPaymentNum(text, btnId) {
             v.play().catch(function(){});
         }
     }
+    ['pointerdown','scroll'].forEach(function(ev){
+        window.addEventListener(ev, initHeroVideo, { once: true, passive: true });
+    });
     if (document.readyState === 'complete') {
-        setTimeout(initHeroVideo, 600);
+        setTimeout(initHeroVideo, 2800);
     } else {
         window.addEventListener('load', function() {
-            setTimeout(initHeroVideo, 600);
-        });
+            setTimeout(initHeroVideo, 2800);
+        }, { once: true });
     }
 
     // Video click to play/pause (especially for mobile tap)
@@ -2497,24 +2506,23 @@ function copyPaymentNum(text, btnId) {
     document.addEventListener('DOMContentLoaded', typeTerminal);
 </script>
 
-<!-- Canvas Background Animation Engine (ported from Wings Fly Academy) -->
+<!-- Canvas Background Animation Engine (optimized cached dot grid + throttled 30fps) -->
 <script>
 (function () {
   'use strict';
-  if (window.innerWidth < 768) {
-    var cEl = document.getElementById('bg-canvas');
-    if (cEl) cEl.style.display = 'none';
-    return;
-  }
   var canvas = document.getElementById('bg-canvas');
   if (!canvas) return;
   var ctx = canvas.getContext('2d');
+  var dotLayer = document.createElement('canvas');
+  var dotCtx = dotLayer.getContext('2d');
 
-  var W, H, cells = [];
+  var W = 0, H = 0, cells = [];
   var animFrameId = null;
+  var lastDrawTime = 0;
+  var started = false;
   var isVisible = !document.hidden;
   var BG = '#080c14';
-  var MAX_CELLS = 20;
+  var MAX_CELLS = 14;
   var COLORS = [
     { r: 0,   g: 217, b: 255 },
     { r: 245, g: 158, b: 11  },
@@ -2523,12 +2531,25 @@ function copyPaymentNum(text, btnId) {
   ];
 
   var resizeTimer = null, pendingResize = false;
+  function buildDotLayer() {
+    dotLayer.width = W; dotLayer.height = H;
+    dotCtx.fillStyle = BG;
+    dotCtx.fillRect(0, 0, W, H);
+    dotCtx.fillStyle = 'rgba(0,217,255,0.05)';
+    var G = 45;
+    for (var x = G; x < W; x += G) {
+      for (var y = G; y < H; y += G) {
+        dotCtx.fillRect(x - 1, y - 1, 2, 2);
+      }
+    }
+  }
   function resize() {
     pendingResize = false;
     var w = window.innerWidth || 1, h = window.innerHeight || 1;
     if (w === W && h === H) return;
     W = Math.max(1, w); H = Math.max(1, h);
     canvas.width = W; canvas.height = H;
+    buildDotLayer();
   }
   function debouncedResize() {
     if (pendingResize) return;
@@ -2552,32 +2573,25 @@ function copyPaymentNum(text, btnId) {
     };
   }
 
-  for (var i = 0; i < MAX_CELLS; i++) cells.push(makeCell());
-
-  function draw() {
+  function draw(ts) {
     if (!isVisible) { animFrameId = null; return; }
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = BG;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.fillStyle = 'rgba(0,217,255,0.05)';
-    var G = 45;
-    for (var x = G; x < W; x += G) {
-      for (var y = G; y < H; y += G) {
-        ctx.beginPath(); ctx.arc(x, y, 1, 0, Math.PI * 2); ctx.fill();
-      }
+    if (ts && ts - lastDrawTime < 33) {
+      animFrameId = requestAnimationFrame(draw);
+      return;
     }
+    lastDrawTime = ts || 0;
+    ctx.drawImage(dotLayer, 0, 0);
 
     for (var idx = 0; idx < cells.length; idx++) {
       var c = cells[idx];
       if (c.delay > 0) { c.delay--; continue; }
       if (c.growing) {
-        c.r += c.speed;
-        c.alpha = Math.min(c.maxAlpha, c.alpha + 0.004);
+        c.r += c.speed * 1.6;
+        c.alpha = Math.min(c.maxAlpha, c.alpha + 0.006);
         if (c.r >= c.maxR) c.growing = false;
       } else {
-        c.r += c.speed * 0.3;
-        c.alpha -= 0.003;
+        c.r += c.speed * 0.5;
+        c.alpha -= 0.005;
         if (c.alpha <= 0) { cells[idx] = makeCell(); continue; }
       }
       if (!Number.isFinite(c.x) || !Number.isFinite(c.y) ||
@@ -2595,35 +2609,39 @@ function copyPaymentNum(text, btnId) {
       ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + Math.min(c.alpha * 2.2, 0.55).toFixed(3) + ')';
       ctx.lineWidth = 1.5; ctx.stroke();
-      if (c.growing) {
-        ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(255,255,255,' + Math.min(c.alpha * 1.5, 0.25).toFixed(3) + ')';
-        ctx.lineWidth = 0.6; ctx.stroke();
-      }
     }
     animFrameId = requestAnimationFrame(draw);
   }
 
   function startAnimation() {
+    if (started) return;
+    started = true;
+    if (window.innerWidth < 768) {
+      canvas.style.display = 'none';
+      return;
+    }
     resize();
-    window.addEventListener('resize', debouncedResize);
+    for (var i = 0; i < MAX_CELLS; i++) cells.push(makeCell());
+    window.addEventListener('resize', debouncedResize, { passive: true });
     document.addEventListener('visibilitychange', function () {
       isVisible = !document.hidden;
       if (isVisible && !animFrameId) animFrameId = requestAnimationFrame(draw);
     });
-    draw();
+    animFrameId = requestAnimationFrame(draw);
   }
 
-  if (typeof requestIdleCallback === 'function')
-    requestIdleCallback(startAnimation, { timeout: 2000 });
-  else
-    setTimeout(startAnimation, 300);
+  ['pointerdown','scroll'].forEach(function (ev) {
+    window.addEventListener(ev, startAnimation, { once: true, passive: true });
+  });
+  window.addEventListener('load', function () {
+    setTimeout(startAnimation, 2800);
+  }, { once: true });
 })();
 </script>
 
 <!-- ========================================== -->
 <!-- GDS Lead Modal (shared JS) -->
-<script src="assets/gds-lead-modal.js"></script>
+<script src="assets/gds-lead-modal.js" defer></script>
 
 <!-- Cookie Consent Banner -->
 <div id="gdsCookieConsent" role="dialog" aria-label="Cookie Consent" style="display: none; position: fixed; bottom: 16px; left: 16px; z-index: 999999; width: calc(100% - 32px); max-width: 420px; padding: 14px 16px; border-radius: 16px; background: rgba(11, 21, 40, 0.98); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1.5px solid rgba(245, 158, 11, 0.5); box-shadow: 0 20px 45px rgba(0, 0, 0, 0.9), 0 0 25px rgba(245, 158, 11, 0.2); opacity: 0; transform: translateY(20px); pointer-events: none; transition: opacity 0.3s ease, transform 0.3s ease;">
@@ -2678,7 +2696,7 @@ function copyPaymentNum(text, btnId) {
         for (var i = 0; i < ids.length; i++) {
             var el = document.getElementById(ids[i]);
             if (!el) continue;
-            if (!el.classList.contains('hidden') && window.getComputedStyle(el).display !== 'none') {
+            if (el.classList.contains('show') || el.style.display === 'flex' || el.style.display === 'block') {
                 return true;
             }
         }

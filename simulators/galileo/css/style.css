@@ -88,7 +88,7 @@ html, body {
   height: calc(100vh - 68px);
   max-height: calc(100vh - 68px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 70px;
+  grid-template-columns: minmax(0, 1fr) 62px;
   grid-template-rows: minmax(0, 1fr);
   position: relative;
   overflow: hidden;
@@ -97,7 +97,7 @@ html, body {
 }
 
 .workspace.split-view {
-  grid-template-columns: minmax(320px, 46%) minmax(0, 1fr) 70px;
+  grid-template-columns: minmax(250px, 34%) minmax(0, 1fr) 62px;
 }
 
 .workspace:not(.split-view) .left-pane {
@@ -323,12 +323,13 @@ html, body {
   min-height: 0;
   background: #004b46;
   color: #f3f7ed;
-  padding: 6px 0 10px 10px;
+  padding: 6px 8px 10px 10px;
   overflow-y: auto;
   overflow-x: hidden;
-  font: 12.5px/1.30 "Lucida Console", "Consolas", monospace;
+  font: clamp(10.5px, 1.02vw, 12.5px)/1.30 "Lucida Console", "Consolas", monospace;
   user-select: text;
   scrollbar-width: thin;
+  overflow-x: auto;
   scrollbar-color: #6a6a6a #111;
   display: flex;
   flex-direction: column;
@@ -392,7 +393,7 @@ html, body {
 .output.error { color: #ff6b6b; }
 .output.avail { color: #e0e0e0; }   /* availability display */
 .output.sell  { color: #7ec8e3; }   /* sold segment confirmation */
-.output.avail-header { color: #e8e8e8; margin-bottom: 4px; font: 12.5px/1.30 "Lucida Console", "Consolas", monospace; }
+.output.avail-header { color: #e8e8e8; margin-bottom: 4px; font: clamp(10.5px, 1.02vw, 12.5px)/1.30 "Lucida Console", "Consolas", monospace; }
 .fare-output {
   min-width: 78ch;
   padding: 2px 0 18px;
@@ -426,7 +427,7 @@ html, body {
   min-width: max-content;
 }
 .avail-line {
-  font: 12.5px/1.28 "Lucida Console", "Consolas", monospace;
+  font: clamp(10.5px, 1.02vw, 12.5px)/1.28 "Lucida Console", "Consolas", monospace;
   white-space: pre;
   color: #e8e8e8;
   letter-spacing: 0px;
@@ -498,7 +499,7 @@ html, body {
 
 .prompt-gt {
   color: #dfff00;
-  font: 12.5px/1.30 "Lucida Console", "Consolas", monospace;
+  font: clamp(10.5px, 1.02vw, 12.5px)/1.30 "Lucida Console", "Consolas", monospace;
   margin-right: 0;
   padding: 0;
   flex-shrink: 0;
@@ -511,7 +512,7 @@ html, body {
   border: none;
   outline: none;
   color: #dfff00;
-  font: 12.5px/1.30 "Lucida Console", "Consolas", monospace;
+  font: clamp(10.5px, 1.02vw, 12.5px)/1.30 "Lucida Console", "Consolas", monospace;
   caret-color: #ff4d4d;
   user-select: text;
   text-transform: uppercase;
@@ -569,7 +570,7 @@ html, body {
   grid-column: 3;
   grid-row: 1;
   position: static;
-  width: 70px;
+  width: 62px;
   height: 100%;
   background: #e8e8e8;
   color: #777;
