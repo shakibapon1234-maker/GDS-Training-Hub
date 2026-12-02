@@ -444,25 +444,28 @@
         <!-- ══ ORIGINAL SIMULATOR IFRAME (Full Interface) ══ -->
         <!-- Gate Overlay: shown BEFORE unlock, hides iframe -->
         <div id="simGateOverlay" class="rounded-2xl border-2 border-dashed border-amber-500/40 bg-gradient-to-b from-slate-900 to-slate-950 flex flex-col items-center justify-center gap-6 py-16 px-6 text-center">
-            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-red-600 to-amber-500 flex items-center justify-center text-4xl shadow-2xl">
+            <div id="simGateIcon" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-red-600 to-amber-500 flex items-center justify-center text-4xl shadow-2xl">
                 <i class="fa-brands fa-youtube text-white"></i>
             </div>
             <div class="space-y-2 max-w-md">
-                <h2 class="text-xl sm:text-2xl font-black text-white">১-বার ফ্রি প্র্যাকটিস আনলক করুন</h2>
-                <p class="text-slate-300 text-sm leading-relaxed">
-                    ইউটিউব চ্যানেল সাবস্ক্রাইব ও ফেসবুক পেজ ফলো করে শর্তাবলী মেনে নিন — তারপর <strong class="text-amber-400">Amadeus / Galileo / Sabre</strong> ট্রেনিং সিমুলেটরে সরাসরি PNR তৈরি ও টিকেট ইস্যু প্র্যাকটিস করুন।
+                <h2 id="simGateTitle" class="text-xl sm:text-2xl font-black text-white">১-বার ফ্রি প্র্যাকটিস আনলক করুন</h2>
+                <p id="simGateDesc" class="text-slate-300 text-sm leading-relaxed">
+                    ইমেইল ভেরিফিকেশন, ইউটিউব সাবস্ক্রাইব ও শর্তাবলী মেনে নিয়ে <strong class="text-amber-400">Amadeus / Galileo / Sabre</strong> ট্রেনিং সিমুলেটরে সরাসরি PNR তৈরি ও টিকেট ইস্যু প্র্যাকটিস করুন।
                 </p>
             </div>
-            <button
-                type="button"
-                onclick="window.openTrialGateModal()"
-                style="background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%); box-shadow: 0 10px 25px rgba(239, 68, 68, 0.4);"
-                class="text-white font-black text-base px-8 py-4 rounded-2xl shadow-xl flex items-center gap-3 transition hover:scale-105 cursor-pointer"
-            >
-                <i class="fa-solid fa-lock-open text-xl"></i>
-                <span>সাবস্ক্রাইব করে সিমুলেটর আনলক করুন</span>
-            </button>
-            <p class="text-xs text-slate-300">📌 একবার আনলক হলে এই ডিভাইসে পুনরায় সাবস্ক্রাইব করতে হবে না</p>
+            <div id="simGateActions" class="flex flex-col sm:flex-row items-center gap-3">
+                <button
+                    type="button"
+                    id="simGateMainBtn"
+                    onclick="window.openTrialGateModal()"
+                    style="background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%); box-shadow: 0 10px 25px rgba(239, 68, 68, 0.4);"
+                    class="text-white font-black text-base px-8 py-4 rounded-2xl shadow-xl flex items-center gap-3 transition hover:scale-105 cursor-pointer"
+                >
+                    <i class="fa-solid fa-lock-open text-xl"></i>
+                    <span>ভেরিফাই করে সিমুলেটর আনলক করুন</span>
+                </button>
+            </div>
+            <p id="simGateFootNote" class="text-xs text-slate-300">🔒 প্রতি ইমেইল ও ডিভাইসে শুধুমাত্র ১-বার ফ্রি ট্রায়াল প্রযোজ্য</p>
         </div>
 
         <!-- Simulator iframe container (hidden until unlocked) -->
@@ -732,11 +735,43 @@
                     </a>
                 </div>
 
-                <!-- STEP 3: Terms & Conditions Checklist -->
+                <!-- STEP 3: Identity & 1-Time Email Lock -->
+                <div id="stepCardIdentity" class="p-4 rounded-xl bg-[#070d1a] border border-emerald-500/40 space-y-2.5 transition-all">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 text-[11px] font-black flex-shrink-0">ধাপ ৩</span>
+                            <span class="text-xs sm:text-sm font-extrabold text-white">ইমেইল ও WhatsApp ভেরিফিকেশন</span>
+                        </div>
+                        <span id="identityBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35 flex-shrink-0">
+                            ১-বার লক
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">
+                        প্রতি ইমেইল ও ডিভাইসে ১-বারই ফ্রি ডেমো চালু হবে। অনুগ্রহ করে সঠিক তথ্য দিন:
+                    </p>
+                    <div class="space-y-2">
+                        <input type="text" id="demoUserName" autocomplete="name" oninput="window.updateGateUnlockState()" placeholder="আপনার পুরো নাম *" class="w-full rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-400 px-3 py-2 text-xs text-white placeholder-slate-400 outline-none">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input type="email" id="demoUserEmail" autocomplete="email" oninput="window.handleDemoEmailChange()" placeholder="আপনার ইমেইল (Gmail/Email) *" class="w-full rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-400 px-3 py-2 text-xs text-white placeholder-slate-400 outline-none">
+                            <input type="tel" id="demoUserPhone" autocomplete="tel" oninput="window.updateGateUnlockState()" placeholder="WhatsApp নম্বর (017...) *" class="w-full rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-400 px-3 py-2 text-xs text-white placeholder-slate-400 outline-none font-mono">
+                        </div>
+                    </div>
+                    <div id="demoOtpWrap" class="hidden pt-1 space-y-2">
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btnSendDemoOtp" onclick="window.sendDemoOtpCode()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition flex-shrink-0 cursor-pointer">
+                                ইমেইলে কোড পাঠান
+                            </button>
+                            <input type="text" id="demoOtpCode" maxlength="6" inputmode="numeric" oninput="window.updateGateUnlockState()" placeholder="৬ সংখ্যার কোড" class="w-full rounded-xl bg-slate-900/90 border border-sky-500/50 focus:border-emerald-400 px-3 py-2 text-xs text-white placeholder-slate-400 outline-none font-mono tracking-widest text-center">
+                        </div>
+                        <p id="demoOtpStatus" class="text-[11px] text-sky-300 hidden"></p>
+                    </div>
+                </div>
+
+                <!-- STEP 4: Terms & Conditions Checklist -->
                 <div id="stepCard2" class="p-4 rounded-xl bg-[#070d1a] border border-slate-700/80 space-y-2.5 transition-all">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 text-[11px] font-black flex-shrink-0">ধাপ ৩</span>
+                            <span class="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 text-[11px] font-black flex-shrink-0">ধাপ ৪</span>
                             <span class="text-xs sm:text-sm font-extrabold text-white">ট্রায়াল শর্তাবলীতে টিক (✔) দিন</span>
                         </div>
                         <span id="termsBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-700 flex-shrink-0">
@@ -1339,32 +1374,216 @@
     })();
     </script>
 
-    <!-- 1-Time Practice Gate & Completion Logic -->
+    <!-- 1-Time Practice Gate & Completion Logic (Hardened Multi-Layer + Email Lock) -->
     <script>
     (function() {
         var TRIAL_USED_KEY = 'gds_trial_used';
         var TRIAL_UNLOCKED_KEY = 'gds_trial_unlocked';
         var TRIAL_START_TIME_KEY = 'gds_trial_start_time';
+        var TRIAL_EMAIL_KEY = 'gds_trial_user_email';
+        var USED_EMAILS_KEY = 'gds_demo_used_emails_v1';
         var YT_CLICKED_KEY = 'gds_yt_subscribed_clicked';
+        var FB_CLICKED_KEY = 'gds_fb_followed_clicked';
+        var COOKIE_LOCK_NAME = 'gds_dt_lock';
+        var IDB_NAME = 'gds_demo_lock_db';
+        var IDB_STORE = 'locks';
         var TRIAL_DURATION_MS = 60 * 60 * 1000; // 1 hour (60 minutes) max session
 
+        // Server-Side Email OTP + Cross-Browser Lock (unified Google Apps Script Web App URL)
+        window.GDS_DEMO_LOCK_URL = window.GDS_GOOGLE_SHEET_URL || 'https://script.google.com/macros/s/AKfycby3G_zjritnMYFzWvNwUTN2P4X3Sjkywf5Yy389EJ8Q4Pmb2D64Qosm3a3VAlCUQLRT/exec';
+
+        var BLOCKED_EMAIL_DOMAINS = {
+            'mailinator.com':1, 'tempmail.com':1, '10minutemail.com':1, 'guerrillamail.com':1,
+            'yopmail.com':1, 'sharklasers.com':1, 'trashmail.com':1, 'fakeinbox.com':1,
+            'dispostable.com':1, 'getnada.com':1, 'test.com':1, 'example.com':1
+        };
+
         var isYtClicked = false;
+        var isFbClicked = false;
+        var idbUsedCache = false;
+        var idbUsedEmailsCache = [];
+        var otpSentForEmail = '';
+        var isUnlockingBusy = false;
+
         try {
             isYtClicked = localStorage.getItem(YT_CLICKED_KEY) === 'true';
+            isFbClicked = localStorage.getItem(FB_CLICKED_KEY) === 'true';
         } catch(e) {}
 
+        function getBrowserFingerprint() {
+            try {
+                var raw = [
+                    navigator.userAgent || '',
+                    navigator.language || '',
+                    screen.width + 'x' + screen.height + 'x' + (screen.colorDepth || ''),
+                    (Intl && Intl.DateTimeFormat ? Intl.DateTimeFormat().resolvedOptions().timeZone : ''),
+                    navigator.hardwareConcurrency || '',
+                    navigator.platform || ''
+                ].join('|');
+                var hash = 2166136261;
+                for (var i = 0; i < raw.length; i++) {
+                    hash ^= raw.charCodeAt(i);
+                    hash = (hash * 16777619) >>> 0;
+                }
+                return 'FP-' + hash.toString(16).toUpperCase();
+            } catch(e) {
+                return 'FP-UNKNOWN';
+            }
+        }
+
+        function getCookieLock() {
+            try {
+                var parts = document.cookie.split(';');
+                for (var i = 0; i < parts.length; i++) {
+                    var kv = parts[i].trim();
+                    if (kv.indexOf(COOKIE_LOCK_NAME + '=') === 0) {
+                        return decodeURIComponent(kv.slice(COOKIE_LOCK_NAME.length + 1));
+                    }
+                }
+            } catch(e) {}
+            return '';
+        }
+
+        function setCookieLock(val) {
+            try {
+                document.cookie = COOKIE_LOCK_NAME + '=' + encodeURIComponent(val) + '; max-age=31536000; path=/; SameSite=Lax';
+            } catch(e) {}
+        }
+
+        function openLockDB(cb) {
+            try {
+                if (!window.indexedDB) { cb(null); return; }
+                var req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = function(e) {
+                    var db = e.target.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+                    }
+                };
+                req.onsuccess = function(e) { cb(e.target.result); };
+                req.onerror = function() { cb(null); };
+            } catch(e) { cb(null); }
+        }
+
+        function idbReadState(cb) {
+            openLockDB(function(db) {
+                if (!db) { cb(null); return; }
+                try {
+                    var tx = db.transaction(IDB_STORE, 'readonly');
+                    var getReq = tx.objectStore(IDB_STORE).get('trial_state');
+                    getReq.onsuccess = function() { cb(getReq.result || null); };
+                    getReq.onerror = function() { cb(null); };
+                } catch(e) { cb(null); }
+            });
+        }
+
+        function idbWriteState(patch) {
+            openLockDB(function(db) {
+                if (!db) return;
+                try {
+                    var tx = db.transaction(IDB_STORE, 'readwrite');
+                    var store = tx.objectStore(IDB_STORE);
+                    var getReq = store.get('trial_state');
+                    getReq.onsuccess = function() {
+                        var cur = getReq.result || { id: 'trial_state', usedEmails: [] };
+                        for (var k in patch) {
+                            if (Object.prototype.hasOwnProperty.call(patch, k)) cur[k] = patch[k];
+                        }
+                        store.put(cur);
+                    };
+                } catch(e) {}
+            });
+        }
+
+        function normalizeEmail(val) {
+            return String(val || '').trim().toLowerCase();
+        }
+
+        function isValidRealEmail(email) {
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return false;
+            var parts = email.split('@');
+            var local = parts[0] || '';
+            var domain = parts[1] || '';
+            if (BLOCKED_EMAIL_DOMAINS[domain]) return false;
+            if (/^(test|demo|fake|asdf|admin|user|abc|123)$/i.test(local) && domain === 'gmail.com') return false;
+            if (local.length < 2) return false;
+            return true;
+        }
+
+        function getUsedEmails() {
+            var list = [];
+            try {
+                var raw = localStorage.getItem(USED_EMAILS_KEY);
+                if (raw) list = JSON.parse(raw) || [];
+            } catch(e) { list = []; }
+            if (!Array.isArray(list)) list = [];
+            for (var i = 0; i < idbUsedEmailsCache.length; i++) {
+                if (list.indexOf(idbUsedEmailsCache[i]) === -1) list.push(idbUsedEmailsCache[i]);
+            }
+            return list;
+        }
+
+        function addUsedEmail(email) {
+            var norm = normalizeEmail(email);
+            if (!norm) return;
+            var list = getUsedEmails();
+            if (list.indexOf(norm) === -1) list.push(norm);
+            try {
+                localStorage.setItem(USED_EMAILS_KEY, JSON.stringify(list));
+                localStorage.setItem(TRIAL_EMAIL_KEY, norm);
+            } catch(e) {}
+            idbUsedEmailsCache = list.slice();
+            idbWriteState({ usedEmails: list, lastEmail: norm });
+        }
+
+        function isTrialUsedSync() {
+            if (idbUsedCache) return true;
+            try {
+                if (localStorage.getItem(TRIAL_USED_KEY) === 'true') return true;
+            } catch(e) {}
+            if (getCookieLock() === 'used') return true;
+            return false;
+        }
+
+        function getStartTimeSync() {
+            try {
+                var s = localStorage.getItem(TRIAL_START_TIME_KEY);
+                if (s && !isNaN(parseInt(s, 10))) return parseInt(s, 10);
+            } catch(e) {}
+            var ck = getCookieLock();
+            if (ck && ck.indexOf('start:') === 0) {
+                var cs = parseInt(ck.slice(6), 10);
+                if (!isNaN(cs)) return cs;
+            }
+            return null;
+        }
+
+        function isTrialUnlockedSync() {
+            if (isTrialUsedSync()) return false;
+            try {
+                if (localStorage.getItem(TRIAL_UNLOCKED_KEY) === 'true') return true;
+            } catch(e) {}
+            var ck = getCookieLock();
+            if (ck && ck.indexOf('start:') === 0) return true;
+            return false;
+        }
+
+        function markTrialUsedEverywhere(emailOpt) {
+            idbUsedCache = true;
+            try { localStorage.setItem(TRIAL_USED_KEY, 'true'); } catch(e) {}
+            setCookieLock('used');
+            var patch = { used: true, usedAt: Date.now(), fp: getBrowserFingerprint() };
+            if (emailOpt) addUsedEmail(emailOpt);
+            idbWriteState(patch);
+        }
+
         function getTrialRemainingMs() {
-            var isUsed = false;
-            try { isUsed = localStorage.getItem(TRIAL_USED_KEY) === 'true'; } catch(e) {}
-            if (isUsed) return 0;
-
-            var startStr = null;
-            try { startStr = localStorage.getItem(TRIAL_START_TIME_KEY); } catch(e) {}
-            if (!startStr) return TRIAL_DURATION_MS;
-
-            var startTime = parseInt(startStr, 10);
-            if (isNaN(startTime)) return TRIAL_DURATION_MS;
-
+            if (isTrialUsedSync()) return 0;
+            var startTime = getStartTimeSync();
+            if (!startTime) {
+                if (isTrialUnlockedSync()) return 0;
+                return TRIAL_DURATION_MS;
+            }
             var elapsed = Date.now() - startTime;
             var remaining = TRIAL_DURATION_MS - elapsed;
             return remaining > 0 ? remaining : 0;
@@ -1377,41 +1596,33 @@
             return (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
         }
 
-        // Live countdown ticker every 1s
+        function enforceExpiredUI() {
+            if (countdownTimerInterval) clearInterval(countdownTimerInterval);
+            var container = document.getElementById('simIframeContainer');
+            var iframe = document.getElementById('simIframe');
+            var overlay = document.getElementById('simGateOverlay');
+            if (iframe) iframe.src = 'about:blank';
+            if (container) container.classList.add('hidden');
+            if (overlay) overlay.classList.remove('hidden');
+            window.updateTrialBannerUI();
+        }
+
         var countdownTimerInterval = null;
         function startCountdownTicker() {
             if (countdownTimerInterval) clearInterval(countdownTimerInterval);
             countdownTimerInterval = setInterval(function() {
-                var isUnlocked = false;
-                var isUsed = false;
-                try {
-                    isUnlocked = localStorage.getItem(TRIAL_UNLOCKED_KEY) === 'true';
-                    isUsed = localStorage.getItem(TRIAL_USED_KEY) === 'true';
-                } catch(e) {}
-
-                if (!isUnlocked || isUsed) {
+                if (!isTrialUnlockedSync() || isTrialUsedSync()) {
                     clearInterval(countdownTimerInterval);
                     return;
                 }
-
                 var remaining = getTrialRemainingMs();
                 var timerEl = document.getElementById('trialTimerBadge');
-
                 if (remaining <= 0) {
-                    // Time is up! Expire session
-                    try { localStorage.setItem(TRIAL_USED_KEY, 'true'); } catch(e) {}
-                    clearInterval(countdownTimerInterval);
-
-                    var container = document.getElementById('simIframeContainer');
-                    if (container) container.classList.add('hidden');
-                    var overlay = document.getElementById('simGateOverlay');
-                    if (overlay) overlay.classList.remove('hidden');
-
-                    window.updateTrialBannerUI();
+                    markTrialUsedEverywhere();
+                    enforceExpiredUI();
                     window.openTimeExpiredModal();
                     return;
                 }
-
                 if (timerEl) {
                     timerEl.innerHTML = '<i class="fa-solid fa-clock text-amber-400 mr-1"></i> বাকি: ' + formatRemainingTime(remaining);
                 }
@@ -1435,10 +1646,6 @@
             window.updateTrialBannerUI();
         };
 
-        var FB_CLICKED_KEY = 'gds_fb_followed_clicked';
-        var isFbClicked = false;
-        try { isFbClicked = localStorage.getItem(FB_CLICKED_KEY) === 'true'; } catch(e) {}
-
         window.handleYtSubscribeClick = function() {
             isYtClicked = true;
             try { localStorage.setItem(YT_CLICKED_KEY, 'true'); } catch(e) {}
@@ -1450,58 +1657,137 @@
         window.handleFbFollowClick = function() {
             isFbClicked = true;
             try { localStorage.setItem(FB_CLICKED_KEY, 'true'); } catch(e) {}
-            var badge = document.getElementById('fbFollowBadge');
-            var btn = document.getElementById('btnFbFollow');
-            var btnTxt = document.getElementById('btnFbFollowText');
-            if (badge) {
-                badge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex-shrink-0';
-                badge.innerHTML = '<i class="fa-solid fa-check mr-1"></i>ভিজিট সম্পন্ন';
-            }
-            if (btn) {
-                btn.style.background = 'linear-gradient(135deg, #059669 0%, #047857 100%)';
-                btn.style.boxShadow = '0 4px 14px rgba(5, 150, 105, 0.35)';
-            }
-            if (btnTxt) btnTxt.textContent = 'Facebook পেজ ভিজিট সম্পন্ন ✓';
             var notice = document.getElementById('gateHelpNotice');
             if (notice) notice.classList.add('hidden');
             window.updateGateUnlockState();
         };
 
+        window.handleDemoEmailChange = function() {
+            otpSentForEmail = '';
+            var otpStatus = document.getElementById('demoOtpStatus');
+            if (otpStatus) otpStatus.classList.add('hidden');
+            window.updateGateUnlockState();
+        };
+
+        function readIdentityInputs() {
+            var name = (document.getElementById('demoUserName') && document.getElementById('demoUserName').value || '').trim();
+            var email = normalizeEmail(document.getElementById('demoUserEmail') && document.getElementById('demoUserEmail').value);
+            var phone = (document.getElementById('demoUserPhone') && document.getElementById('demoUserPhone').value || '').trim();
+            var otp = (document.getElementById('demoOtpCode') && document.getElementById('demoOtpCode').value || '').trim();
+            var phoneDigits = phone.replace(/\D/g, '');
+            return {
+                name: name,
+                email: email,
+                phone: phone,
+                otp: otp,
+                validName: name.length >= 2,
+                validEmail: isValidRealEmail(email),
+                validPhone: phoneDigits.length >= 8 && phoneDigits.length <= 15,
+                validOtp: !window.GDS_DEMO_LOCK_URL || /^\d{6}$/.test(otp)
+            };
+        }
+
+        function showGateNotice(msg) {
+            var notice = document.getElementById('gateHelpNotice');
+            if (notice) {
+                notice.textContent = msg;
+                notice.classList.remove('hidden');
+            }
+        }
+
+        window.sendDemoOtpCode = function() {
+            if (!window.GDS_DEMO_LOCK_URL) return;
+            var info = readIdentityInputs();
+            if (!info.validName) { showGateNotice('অনুগ্রহ করে আপনার পুরো নাম লিখুন।'); return; }
+            if (!info.validEmail) { showGateNotice('সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@gmail.com)।'); return; }
+            if (!info.validPhone) { showGateNotice('সঠিক WhatsApp / মোবাইল নম্বর লিখুন।'); return; }
+
+            var btn = document.getElementById('btnSendDemoOtp');
+            var status = document.getElementById('demoOtpStatus');
+            if (btn) { btn.disabled = true; btn.textContent = 'পাঠানো হচ্ছে...'; }
+            if (status) { status.classList.add('hidden'); }
+
+            fetch(window.GDS_DEMO_LOCK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'send_otp',
+                    name: info.name,
+                    email: info.email,
+                    phone: info.phone,
+                    fingerprint: getBrowserFingerprint()
+                })
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(res) {
+                if (btn) { btn.disabled = false; btn.textContent = 'আবার পাঠান'; }
+                if (!res || !res.ok) {
+                    showGateNotice((res && res.error) || 'এই ইমেইল বা ডিভাইস দিয়ে আগেই ডেমো ব্যবহার করা হয়েছে।');
+                    return;
+                }
+                otpSentForEmail = info.email;
+                if (status) {
+                    status.textContent = '✓ আপনার ইমেইলে (' + info.email + ') ৬ সংখ্যার কোড পাঠানো হয়েছে (ইনবক্স বা Spam চেক করুন)।';
+                    status.classList.remove('hidden');
+                }
+                var notice = document.getElementById('gateHelpNotice');
+                if (notice) notice.classList.add('hidden');
+            })
+            .catch(function() {
+                if (btn) { btn.disabled = false; btn.textContent = 'ইমেইলে কোড পাঠান'; }
+                showGateNotice('সার্ভারে সংযোগ করা যায়নি। একটু পরে আবার চেষ্টা করুন।');
+            });
+        };
+
         window.handleUnlockBtnClick = function() {
+            if (isUnlockingBusy) return;
             var c1 = document.getElementById('termsCheck1');
             var c2 = document.getElementById('termsCheck2');
             var termsAgreed = (c1 && c1.checked) && (c2 && c2.checked);
+            var info = readIdentityInputs();
 
-            if (isYtClicked && termsAgreed) {
-                window.unlockDemoTerminalAction();
-                return;
-            }
-
-            var notice = document.getElementById('gateHelpNotice');
             var card1 = document.getElementById('stepCard1');
+            var cardId = document.getElementById('stepCardIdentity');
             var card2 = document.getElementById('stepCard2');
 
             if (!isYtClicked) {
-                if (notice) {
-                    notice.textContent = '👆 প্রথমে ধাপ ১-এর লাল "YouTube সাবস্ক্রাইব" বাটনে ক্লিক করুন!';
-                    notice.classList.remove('hidden');
-                }
+                showGateNotice('👆 প্রথমে ধাপ ১-এর লাল "YouTube সাবস্ক্রাইব" বাটনে ক্লিক করুন!');
                 if (card1) {
                     card1.style.boxShadow = '0 0 0 2px rgba(239, 68, 68, 0.8), 0 0 24px rgba(239, 68, 68, 0.35)';
                     card1.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                     setTimeout(function() { if (!isYtClicked) card1.style.boxShadow = ''; }, 1800);
                 }
-            } else if (!termsAgreed) {
-                if (notice) {
-                    notice.textContent = '☑️ আনলক করতে ধাপ ৩-এর ট্রায়াল শর্তাবলীর দুটো বক্সে টিক (✔) দিন!';
-                    notice.classList.remove('hidden');
+                return;
+            }
+            if (!info.validName || !info.validEmail || !info.validPhone) {
+                showGateNotice('📧 ধাপ ৩-এ আপনার সঠিক নাম, আসল ইমেইল এবং WhatsApp নম্বর দিন!');
+                if (cardId) {
+                    cardId.style.boxShadow = '0 0 0 2px rgba(16, 185, 129, 0.85), 0 0 24px rgba(16, 185, 129, 0.3)';
+                    cardId.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    setTimeout(function() { cardId.style.boxShadow = ''; }, 1800);
                 }
+                return;
+            }
+            if (getUsedEmails().indexOf(info.email) !== -1) {
+                showGateNotice('🔒 এই ইমেইল (' + info.email + ') দিয়ে ইতিমধ্যেই ১-বার ফ্রি ডেমো ব্যবহার করা হয়েছে।');
+                return;
+            }
+            if (window.GDS_DEMO_LOCK_URL && !info.validOtp) {
+                showGateNotice('🔑 "ইমেইলে কোড পাঠান" ক্লিক করে ৬ সংখ্যার OTP কোডটি লিখুন!');
+                if (cardId) cardId.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
+            if (!termsAgreed) {
+                showGateNotice('☑️ আনলক করতে ধাপ ৪-এর ট্রায়াল শর্তাবলীর দুটো বক্সে টিক (✔) দিন!');
                 if (card2) {
                     card2.style.boxShadow = '0 0 0 2px rgba(245, 158, 11, 0.8), 0 0 24px rgba(245, 158, 11, 0.3)';
                     card2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                     setTimeout(function() { card2.style.boxShadow = ''; }, 1800);
                 }
+                return;
             }
+
+            window.unlockDemoTerminalAction();
         };
 
         window.updateGateUnlockState = function() {
@@ -1511,6 +1797,8 @@
             var c2On = !!(c2 && c2.checked);
             var termsAgreed = c1On && c2On;
             var checkedCount = (c1On ? 1 : 0) + (c2On ? 1 : 0);
+            var info = readIdentityInputs();
+            var identityOk = info.validName && info.validEmail && info.validPhone && info.validOtp;
 
             var btn = document.getElementById('btnUnlockTerminal');
             var txt = document.getElementById('unlockBtnText');
@@ -1518,6 +1806,9 @@
             var notice = document.getElementById('gateHelpNotice');
 
             var card1 = document.getElementById('stepCard1');
+            var cardId = document.getElementById('stepCardIdentity');
+            var identityBadge = document.getElementById('identityBadge');
+            var otpWrap = document.getElementById('demoOtpWrap');
             var card2 = document.getElementById('stepCard2');
             var ytBadge = document.getElementById('ytSubBadge');
             var ytBtn = document.getElementById('btnYtSubscribe');
@@ -1531,7 +1822,11 @@
             var lbl1 = document.getElementById('termsLabel1');
             var lbl2 = document.getElementById('termsLabel2');
 
-            // Update Step 1 (YouTube) visuals
+            if (otpWrap) {
+                if (window.GDS_DEMO_LOCK_URL) otpWrap.classList.remove('hidden');
+                else otpWrap.classList.add('hidden');
+            }
+
             if (isYtClicked) {
                 if (card1) {
                     card1.className = 'p-4 rounded-xl bg-[#071512] border border-emerald-500/45 space-y-3 transition-all';
@@ -1559,7 +1854,6 @@
                 if (ytBtnTxt) ytBtnTxt.textContent = 'YouTube চ্যানেল সাবস্ক্রাইব করুন';
             }
 
-            // Update Step 2 (Facebook) visuals
             if (isFbClicked) {
                 if (fbBadge) {
                     fbBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex-shrink-0';
@@ -1572,7 +1866,18 @@
                 if (fbBtnTxt) fbBtnTxt.textContent = 'Facebook পেজ ভিজিট সম্পন্ন ✓';
             }
 
-            // Highlight checked term cards individually
+            if (cardId && identityBadge) {
+                if (identityOk) {
+                    cardId.className = 'p-4 rounded-xl bg-[#071512] border border-emerald-500/45 space-y-2.5 transition-all';
+                    identityBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex-shrink-0';
+                    identityBadge.innerHTML = '<i class="fa-solid fa-check mr-1"></i>তথ্য সম্পন্ন';
+                } else {
+                    cardId.className = 'p-4 rounded-xl bg-[#070d1a] border border-emerald-500/40 space-y-2.5 transition-all';
+                    identityBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35 flex-shrink-0';
+                    identityBadge.textContent = '১-বার লক';
+                }
+            }
+
             if (lbl1) {
                 lbl1.className = c1On
                     ? 'flex items-start gap-3 cursor-pointer text-white p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/50 transition select-none'
@@ -1584,7 +1889,6 @@
                     : 'flex items-start gap-3 cursor-pointer text-slate-100 p-3 rounded-xl bg-slate-900/70 border border-slate-700/80 hover:border-amber-400/50 transition select-none';
             }
 
-            // Update Step 3 (Terms) card
             if (termsAgreed) {
                 if (card2) {
                     card2.className = 'p-4 rounded-xl bg-[#071512] border border-emerald-500/45 space-y-2.5 transition-all';
@@ -1602,8 +1906,7 @@
                 }
             }
 
-            // Update Unlock CTA button
-            if (isYtClicked && termsAgreed) {
+            if (isYtClicked && identityOk && termsAgreed) {
                 if (notice) notice.classList.add('hidden');
                 if (btn) {
                     btn.className = 'w-full font-black text-sm py-3.5 px-4 rounded-xl text-center transition flex items-center justify-center gap-2 cursor-pointer hover:brightness-110 active:scale-[0.99]';
@@ -1623,12 +1926,12 @@
                     btn.style.boxShadow = '';
                 }
                 if (txt) {
-                    if (!isYtClicked && !termsAgreed) {
-                        txt.textContent = 'ধাপগুলো সম্পন্ন করে আনলক করুন';
-                    } else if (!isYtClicked) {
+                    if (!isYtClicked) {
                         txt.textContent = 'আনলক করতে ধাপ ১ (YouTube) ক্লিক করুন';
+                    } else if (!identityOk) {
+                        txt.textContent = 'ধাপ ৩-এ নাম, ইমেইল ও WhatsApp দিন';
                     } else {
-                        txt.textContent = 'আনলক করতে ধাপ ৩-এর ২টি বক্সে টিক দিন';
+                        txt.textContent = 'আনলক করতে ধাপ ৪-এর ২টি বক্সে টিক দিন';
                     }
                 }
                 if (icon) icon.className = 'fa-solid fa-lock';
@@ -1659,21 +1962,17 @@
             });
 
             var titleEl = document.getElementById('iframeTabTitle');
-            if (titleEl) {
-                titleEl.textContent = GDS_TITLES[gdsKey];
-            }
+            if (titleEl) titleEl.textContent = GDS_TITLES[gdsKey];
 
-            var isUnlocked = false;
-            var isUsed = false;
-            try {
-                isUnlocked = localStorage.getItem(TRIAL_UNLOCKED_KEY) === 'true';
-                isUsed = localStorage.getItem(TRIAL_USED_KEY) === 'true';
-            } catch(e) {}
+            var isUnlocked = isTrialUnlockedSync();
+            var isUsed = isTrialUsedSync();
             if (isUnlocked && getTrialRemainingMs() <= 0) {
                 isUsed = true;
+                markTrialUsedEverywhere();
             }
 
             if (isUsed) {
+                enforceExpiredUI();
                 window.openTimeExpiredModal();
                 return;
             }
@@ -1710,11 +2009,9 @@
         };
 
         window.reloadSimIframe = function() {
-            if (!window.currentGdsTab) return;
+            if (!window.currentGdsTab || isTrialUsedSync() || !isTrialUnlockedSync()) return;
             var iframe = document.getElementById('simIframe');
-            if (iframe) {
-                iframe.src = 'simulators/' + window.currentGdsTab + '/index.html';
-            }
+            if (iframe) iframe.src = 'simulators/' + window.currentGdsTab + '/index.html';
         };
 
         window.openDemoLockedModal = function(cmdName) {
@@ -1736,10 +2033,10 @@
         };
 
         window.openTrialGateModal = function(isViewTermsOnly) {
-            var isUsed = false;
-            try { isUsed = localStorage.getItem(TRIAL_USED_KEY) === 'true'; } catch(e) {}
-            if (!isViewTermsOnly && (isUsed || getTrialRemainingMs() <= 0)) {
-                try { localStorage.setItem(TRIAL_USED_KEY, 'true'); } catch(e) {}
+            var isUsed = isTrialUsedSync();
+            if (!isViewTermsOnly && (isUsed || (isTrialUnlockedSync() && getTrialRemainingMs() <= 0))) {
+                markTrialUsedEverywhere();
+                enforceExpiredUI();
                 window.openTimeExpiredModal();
                 return;
             }
@@ -1750,7 +2047,12 @@
             var cookieBanner = document.getElementById('gdsCookieConsent');
             if (cookieBanner) cookieBanner.style.display = 'none';
 
-            // Checkboxes must ALWAYS start UNCHECKED - customer manually checks them
+            var idCard = document.getElementById('stepCardIdentity');
+            if (idCard) {
+                if (isViewTermsOnly && isTrialUnlockedSync()) idCard.classList.add('hidden');
+                else idCard.classList.remove('hidden');
+            }
+
             var c1 = document.getElementById('termsCheck1');
             var c2 = document.getElementById('termsCheck2');
             if (c1) c1.checked = false;
@@ -1769,26 +2071,48 @@
             }
         };
 
-        window.unlockDemoTerminalAction = function() {
-            var c1 = document.getElementById('termsCheck1');
-            var c2 = document.getElementById('termsCheck2');
-            var termsAgreed = (c1 && c1.checked) && (c2 && c2.checked);
-
-            if (!isYtClicked || !termsAgreed) {
-                window.handleUnlockBtnClick();
-                return;
-            }
-
+        function completeDemoUnlock(info) {
+            var nowTs = Date.now();
+            var fp = getBrowserFingerprint();
             try {
                 localStorage.setItem(TRIAL_UNLOCKED_KEY, 'true');
-                if (!localStorage.getItem(TRIAL_START_TIME_KEY)) {
-                    localStorage.setItem(TRIAL_START_TIME_KEY, Date.now().toString());
-                }
+                localStorage.setItem(TRIAL_START_TIME_KEY, String(nowTs));
+                localStorage.setItem(TRIAL_EMAIL_KEY, info.email);
             } catch(e) {}
+            setCookieLock('start:' + nowTs);
+            addUsedEmail(info.email);
+            idbWriteState({ unlocked: true, startTime: nowTs, fp: fp, lastEmail: info.email });
+
+            // Save demo registration lead to Google Sheet
+            if (window.GDS_GOOGLE_SHEET_URL) {
+                try {
+                    var params = new URLSearchParams(window.location.search);
+                    fetch(window.GDS_GOOGLE_SHEET_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            timestamp: new Date().toISOString(),
+                            name: info.name,
+                            phone: info.phone,
+                            package: 'Free Live Demo Unlock (' + info.email + ')',
+                            device: fp,
+                            price: 'FREE DEMO',
+                            note: 'Email: ' + info.email,
+                            page: 'Live Demo Gate',
+                            source: params.get('src') || params.get('utm_source') || 'demo'
+                        })
+                    }).catch(function(){});
+                } catch(e) {}
+            }
 
             try {
                 if (typeof fbq === 'function') {
                     fbq('trackCustom', 'LiveDemo_Unlock', { page: 'demo.html' });
+                    fbq('track', 'Lead', {
+                        content_name: 'Free Live Demo Unlock',
+                        content_category: 'Live Demo Lead'
+                    });
                 }
             } catch(e) {}
 
@@ -1805,7 +2129,6 @@
             if (window.currentGdsTab) {
                 window.switchGdsDemoTab(window.currentGdsTab);
             } else {
-                // Keep all GDS tabs unselected until customer clicks one
                 var promptEl = document.getElementById('simSelectPrompt');
                 var iframe = document.getElementById('simIframe');
                 var titleEl = document.getElementById('iframeTabTitle');
@@ -1813,15 +2136,69 @@
                 if (iframe) iframe.classList.add('hidden');
                 if (titleEl) titleEl.textContent = 'প্রথমে পছন্দের GDS নির্বাচন করুন';
             }
+        }
+
+        window.unlockDemoTerminalAction = function() {
+            if (isTrialUsedSync()) {
+                enforceExpiredUI();
+                window.openTimeExpiredModal();
+                return;
+            }
+            var c1 = document.getElementById('termsCheck1');
+            var c2 = document.getElementById('termsCheck2');
+            var termsAgreed = (c1 && c1.checked) && (c2 && c2.checked);
+            var info = readIdentityInputs();
+
+            if (!isYtClicked || !termsAgreed || !info.validName || !info.validEmail || !info.validPhone || (window.GDS_DEMO_LOCK_URL && !info.validOtp)) {
+                window.handleUnlockBtnClick();
+                return;
+            }
+            if (getUsedEmails().indexOf(info.email) !== -1) {
+                showGateNotice('🔒 এই ইমেইল (' + info.email + ') দিয়ে ইতিমধ্যেই ১-বার ফ্রি ডেমো ব্যবহার করা হয়েছে।');
+                return;
+            }
+
+            if (window.GDS_DEMO_LOCK_URL) {
+                isUnlockingBusy = true;
+                var txt = document.getElementById('unlockBtnText');
+                if (txt) txt.textContent = 'ভেরিফাই করা হচ্ছে...';
+                fetch(window.GDS_DEMO_LOCK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'verify_otp',
+                        name: info.name,
+                        email: info.email,
+                        phone: info.phone,
+                        otp: info.otp,
+                        fingerprint: getBrowserFingerprint()
+                    })
+                })
+                .then(function(r) { return r.json(); })
+                .then(function(res) {
+                    isUnlockingBusy = false;
+                    window.updateGateUnlockState();
+                    if (!res || !res.ok) {
+                        showGateNotice((res && res.error) || 'কোড সঠিক নয় অথবা এই ইমেইল/ডিভাইস আগেই ব্যবহার হয়েছে।');
+                        return;
+                    }
+                    completeDemoUnlock(info);
+                })
+                .catch(function() {
+                    isUnlockingBusy = false;
+                    window.updateGateUnlockState();
+                    showGateNotice('ভেরিফিকেশন সার্ভারে সংযোগ করা যায়নি। একটু পরে আবার চেষ্টা করুন।');
+                });
+            } else {
+                completeDemoUnlock(info);
+            }
         };
 
         // Listen for postMessage from simulator iframes
         window.addEventListener('message', function(event) {
             if (!event.data) return;
             if (event.data.type === 'GDS_TICKET_ISSUED') {
-                try {
-                    localStorage.setItem(TRIAL_USED_KEY, 'true');
-                } catch(e) {}
+                markTrialUsedEverywhere();
                 try {
                     if (typeof fbq === 'function') {
                         fbq('trackCustom', 'LiveDemo_TicketIssued', { simulator: event.data.sim || 'unknown' });
@@ -1842,16 +2219,12 @@
         });
 
         window.updateTrialBannerUI = function() {
-            var isUnlocked = false;
-            var isUsed = false;
-            try {
-                isUnlocked = localStorage.getItem(TRIAL_UNLOCKED_KEY) === 'true';
-                isUsed = localStorage.getItem(TRIAL_USED_KEY) === 'true';
-            } catch(e) {}
+            var isUnlocked = isTrialUnlockedSync();
+            var isUsed = isTrialUsedSync();
             var remaining = getTrialRemainingMs();
             if (isUnlocked && remaining <= 0) {
                 isUsed = true;
-                try { localStorage.setItem(TRIAL_USED_KEY, 'true'); } catch(e) {}
+                markTrialUsedEverywhere();
             }
 
             var banner = document.getElementById('trialStatusBanner');
@@ -1860,23 +2233,37 @@
             var desc = document.getElementById('trialStatusDesc');
             var actions = document.getElementById('trialBannerActions');
 
+            var gateIcon = document.getElementById('simGateIcon');
+            var gateTitle = document.getElementById('simGateTitle');
+            var gateDesc = document.getElementById('simGateDesc');
+            var gateActions = document.getElementById('simGateActions');
+            var gateFoot = document.getElementById('simGateFootNote');
+
             if (!banner) return;
 
             if (isUsed) {
                 banner.className = 'p-3.5 sm:p-4 rounded-xl border border-amber-500/40 bg-amber-950/40 backdrop-blur flex flex-col sm:flex-row items-center justify-between gap-3 text-left';
                 if (dot) dot.className = 'w-3 h-3 rounded-full bg-amber-400 flex-shrink-0';
-                if (title) title.textContent = '⚠️ আপনার ১-বার ফ্রি ট্রায়াল সেশন সম্পন্ন হয়েছে:';
-                if (desc) desc.textContent = 'ফুল ভার্সনে আজীবন আনলিমিটেড PNR, ফেয়ার ক্যালকুলেশন, টিকিট ইস্যু, রিইস্যু ও রিফান্ড পেতে আমাদের ফুল প্যাকেজ নিন।';
+                if (title) title.textContent = '🔒 আপনার ১-বার ফ্রি ট্রায়াল সেশন সম্পন্ন হয়েছে:';
+                if (desc) desc.textContent = 'প্রতি ইমেইল ও ডিভাইসে ১-বারই ফ্রি ট্রায়াল প্রযোজ্য। আজীবন আনলিমিটেড প্র্যাকটিস ও রিইস্যু/রিফান্ড পেতে ফুল প্যাকেজ নিন।';
                 if (actions) {
                     actions.innerHTML =
                         '<a href="https://wa.me/8801674091748?text=' + encodeURIComponent('হ্যালো, আমি GDS Training Hub এর ডেমো ট্রায়াল শেষ করেছি। ৩টি কমপ্লিট বান্ডেল (Windows + Android) ৫,০০০ টাকায় কিনতে চাই।') + '" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition flex items-center gap-1.5 shadow-md">' +
                             '<i class="fa-brands fa-whatsapp text-sm"></i>' +
                             '<span>ফুল বান্ডেল অর্ডার (৳ ৫,০০০)</span>' +
-                        '</a>' +
-                        '<button type="button" onclick="window.resetTrialForTesting()" class="text-[11px] text-slate-300 hover:text-white ml-1 cursor-pointer" title="আবার টেস্ট করুন">' +
-                            '<i class="fa-solid fa-rotate-right"></i>' +
-                        '</button>';
+                        '</a>';
                 }
+                if (gateIcon) gateIcon.innerHTML = '<i class="fa-solid fa-lock text-white"></i>';
+                if (gateTitle) gateTitle.textContent = 'আপনার ১-বার ফ্রি ট্রায়াল সম্পন্ন হয়েছে';
+                if (gateDesc) gateDesc.innerHTML = 'নিরাপত্তার কারণে প্রতিটি ইমেইল ও ডিভাইসে শুধুমাত্র <strong>১-বারই</strong> ফ্রি ডেমো ব্যবহার করা যায়। ফুল ভার্সনে আনলিমিটেড PNR, রি-ইস্যু ও রিফান্ড পাবেন।';
+                if (gateActions) {
+                    gateActions.innerHTML =
+                        '<a href="https://wa.me/8801674091748?text=' + encodeURIComponent('হ্যালো, আমি GDS Training Hub এর ডেমো ট্রায়াল শেষ করেছি। ৩টি কমপ্লিট বান্ডেল (Windows + Android) ৫,০০০ টাকায় কিনতে চাই।') + '" target="_blank" rel="noopener noreferrer" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-black text-base shadow-xl flex items-center gap-2 transition hover:scale-105">' +
+                            '<i class="fa-brands fa-whatsapp text-xl"></i>' +
+                            '<span>ফুল ভার্সন অর্ডার করুন (৳ ৫,০০০)</span>' +
+                        '</a>';
+                }
+                if (gateFoot) gateFoot.textContent = '🔒 ফ্রি ট্রায়াল লক করা হয়েছে — পুনরায় অ্যাক্সেসের জন্য ফুল লাইসেন্স নিন';
             } else if (isUnlocked) {
                 banner.className = 'p-3.5 sm:p-4 rounded-xl border border-sky-500/30 bg-sky-950/40 backdrop-blur flex flex-col sm:flex-row items-center justify-between gap-3 text-left';
                 if (dot) dot.className = 'w-3 h-3 rounded-full bg-emerald-400 animate-pulse flex-shrink-0';
@@ -1899,7 +2286,7 @@
                 banner.className = 'p-3.5 sm:p-4 rounded-xl border border-amber-500/30 bg-slate-900/60 backdrop-blur flex flex-col sm:flex-row items-center justify-between gap-3 text-left';
                 if (dot) dot.className = 'w-3 h-3 rounded-full bg-amber-400 animate-pulse flex-shrink-0';
                 if (title) title.textContent = '১ ঘণ্টার ফ্রি লাইভ ডেমো সেশন:';
-                if (desc) desc.textContent = 'YouTube সাবস্ক্রাইব ও শর্তাবলী মেনে নিয়ে আপনার পছন্দের GDS সিমুলেটর আনলক করুন।';
+                if (desc) desc.textContent = 'ইমেইল ভেরিফিকেশন, YouTube সাবস্ক্রাইব ও শর্তাবলী মেনে নিয়ে আপনার পছন্দের GDS সিমুলেটর আনলক করুন।';
                 if (actions) {
                     actions.innerHTML =
                         '<button type="button" onclick="window.openTrialGateModal(false)" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition cursor-pointer">' +
@@ -1941,15 +2328,6 @@
             window.updateTrialBannerUI();
         };
 
-        window.resetTrialForTesting = function() {
-            try {
-                localStorage.removeItem(TRIAL_USED_KEY);
-                localStorage.removeItem(TRIAL_UNLOCKED_KEY);
-                localStorage.removeItem(TRIAL_START_TIME_KEY);
-            } catch(e) {}
-            window.location.reload();
-        };
-
         // Close trial gate / locked modal on Escape or backdrop click
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
@@ -1970,29 +2348,20 @@
         });
 
         document.addEventListener('DOMContentLoaded', function() {
-            var isUnlocked = false;
-            var isUsed = false;
-            try {
-                isUnlocked = localStorage.getItem(TRIAL_UNLOCKED_KEY) === 'true';
-                isUsed = localStorage.getItem(TRIAL_USED_KEY) === 'true';
-            } catch(e) {}
+            var isUnlocked = isTrialUnlockedSync();
+            var isUsed = isTrialUsedSync();
 
             var remaining = getTrialRemainingMs();
             if (isUnlocked && remaining <= 0) {
-                try { localStorage.setItem(TRIAL_USED_KEY, 'true'); } catch(e) {}
+                markTrialUsedEverywhere();
                 isUsed = true;
             }
 
             window.updateTrialBannerUI();
 
             if (isUsed) {
-                // Expired or used - keep iframe hidden
-                var overlay = document.getElementById('simGateOverlay');
-                var container = document.getElementById('simIframeContainer');
-                if (overlay) overlay.classList.remove('hidden');
-                if (container) container.classList.add('hidden');
+                enforceExpiredUI();
             } else if (isUnlocked) {
-                // Already unlocked and time still remaining - keep GDS unselected until user clicks one
                 startCountdownTicker();
                 var overlay = document.getElementById('simGateOverlay');
                 var container = document.getElementById('simIframeContainer');
@@ -2003,11 +2372,31 @@
                 if (promptEl) promptEl.classList.remove('hidden');
                 if (iframe) iframe.classList.add('hidden');
             } else {
-                // Not unlocked, show modal after brief delay
                 setTimeout(function() {
-                    window.openTrialGateModal(false);
+                    if (!isTrialUsedSync() && !isTrialUnlockedSync()) {
+                        window.openTrialGateModal(false);
+                    }
                 }, 600);
             }
+
+            // Async IndexedDB recovery check: re-locks immediately if localStorage/cookies were cleared
+            idbReadState(function(state) {
+                if (!state) return;
+                if (Array.isArray(state.usedEmails)) idbUsedEmailsCache = state.usedEmails;
+                var expiredByIdb = state.startTime && (Date.now() - state.startTime >= TRIAL_DURATION_MS);
+                if (state.used || expiredByIdb) {
+                    markTrialUsedEverywhere(state.lastEmail);
+                    window.closeTrialGateModal();
+                    enforceExpiredUI();
+                } else if (state.unlocked && state.startTime && !isTrialUnlockedSync()) {
+                    try {
+                        localStorage.setItem(TRIAL_UNLOCKED_KEY, 'true');
+                        localStorage.setItem(TRIAL_START_TIME_KEY, String(state.startTime));
+                    } catch(e) {}
+                    setCookieLock('start:' + state.startTime);
+                    window.updateTrialBannerUI();
+                }
+            });
         });
     })();
     </script>

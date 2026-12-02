@@ -11,20 +11,21 @@
       window.location.replace('../../demo.html');
       return;
     }
+    var cookieUsed = (document.cookie || '').indexOf('gds_dt_lock=used') !== -1;
     // 2. If trial used or not unlocked, redirect to demo page
-    if (localStorage.getItem('gds_trial_used') === 'true' || localStorage.getItem('gds_trial_unlocked') !== 'true') {
+    if (cookieUsed || localStorage.getItem('gds_trial_used') === 'true' || localStorage.getItem('gds_trial_unlocked') !== 'true') {
+      if (cookieUsed) localStorage.setItem('gds_trial_used', 'true');
       window.location.replace('../../demo.html');
       return;
     }
-    // 3. If 1-hour session timer expired, expire and redirect
+    // 3. Require valid 1-hour session timer; expire and redirect if missing or elapsed
     const startStr = localStorage.getItem('gds_trial_start_time');
-    if (startStr) {
-      const elapsed = Date.now() - parseInt(startStr, 10);
-      if (elapsed >= 60 * 60 * 1000) {
-        localStorage.setItem('gds_trial_used', 'true');
-        window.location.replace('../../demo.html');
-        return;
-      }
+    const startNum = startStr ? parseInt(startStr, 10) : NaN;
+    if (!startStr || isNaN(startNum) || (Date.now() - startNum) >= 60 * 60 * 1000) {
+      localStorage.setItem('gds_trial_used', 'true');
+      document.cookie = 'gds_dt_lock=used; max-age=31536000; path=/; SameSite=Lax';
+      window.location.replace('../../demo.html');
+      return;
     }
   } catch (_) {}
 
