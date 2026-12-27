@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth scroll-pt-24">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Primary SEO Meta Tags -->
+  <title>GDS Training Hub Calculator | এয়ার টিকেটিং নেট ফেয়ার ও কারেন্সি ক্যালকুলেটর</title>
+  <meta name="title" content="GDS Training Hub Calculator | এয়ার টিকেটিং নেট ফেয়ার ও কারেন্সি ক্যালকুলেটর">
+  <meta name="description" content="GDS Training Hub-এর ফ্রি এয়ার টিকেটিং নেট ফেয়ার ক্যালকুলেটর ও কারেন্সি কনভার্টার। সহজেই BSP নেট ফেয়ার, AIT (0.3%), কমিশন, পারচেজ প্রাইস, সেল প্রাইস এবং প্রফিট মার্জিন হিসাব করুন।">
+  <meta name="author" content="GDS Training Hub">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://gdstraininghub.com/calculator.html">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <!-- Open Graph / Facebook Meta Tags -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://gdstraininghub.com/calculator.html">
+  <meta property="og:title" content="GDS Training Hub Calculator — ফ্রি এয়ার টিকেটিং নেট ফেয়ার ক্যালকুলেটর">
+  <meta property="og:description" content="সহজেই হিসাব করুন এয়ার টিকেটের Gross Fare, Base Fare, AIT (0.3%), কমিশন, Purchase Price ও প্রফিট। সাথে থাকছে Currency Converter!">
+  <meta property="og:image" content="https://gdstraininghub.com/assets/og-cover.jpg">
+
+  <!-- Twitter Card Meta Tags -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://gdstraininghub.com/calculator.html">
+  <meta property="twitter:title" content="GDS Training Hub Calculator — Net Fare & Currency Calculator">
+  <meta property="twitter:description" content="Free Air Ticketing Net Fare, AIT, Commission & Currency Calculator by GDS Training Hub.">
+  <meta property="twitter:image" content="https://gdstraininghub.com/assets/og-cover.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&family=Hind+Siliguri:wght@400;600;700&family=Share+Tech+Mono&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/tailwind.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+
+  <style>
+    :root{
+      --chassis-1:#22564d;
+      --chassis-2:#0f332c;
+      --chassis-edge:#081f1a;
+      --chassis-shine:rgba(255,255,255,0.08);
+      --gold:#d9a94c;
+      --gold-bright:#f0c878;
+      --gold-dim:#8a692b;
+      --lcd-bg-1:#c9dd9d;
+      --lcd-bg-2:#b5cc85;
+      --lcd-ink:#1f3a14;
+      --lcd-ink-dim:#4f6d3c;
+      --paper:#efe9d9;
+      --paper-edge:#d9d1b8;
+      --paper-ink:#2c2a20;
+      --key-num-1:#f6f2e6;
+      --key-num-2:#e2ddc9;
+      --key-num-ink:#1d2a26;
+      --key-op-1:#ea8a3d;
+      --key-op-2:#c96522;
+      --key-op-ink:#3a1a05;
+      --key-clear-1:#d1543a;
+      --key-clear-2:#a83421;
+      --sans-bn:'Hind Siliguri','Noto Sans Bengali','Segoe UI',sans-serif;
+      --display-bn:'Baloo Da 2','Noto Sans Bengali',sans-serif;
+      --mono:'JetBrains Mono','Courier New',monospace;
+      --digital:'Share Tech Mono',var(--mono);
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:var(--sans-bn);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(34, 86, 77, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(217, 169, 76, 0.12) 0%, transparent 45%),
+        #080C14;
+      color:#E2E8F0;
+    }
+
+    /* ===== Calculator shell ===== */
+    .calc{
+      width:100%;
+      max-width:430px;
+      border-radius:26px;
+      padding:16px 16px 20px;
+      background:
+        linear-gradient(155deg, var(--chassis-shine), transparent 30%),
+        linear-gradient(150deg, var(--chassis-1), var(--chassis-2) 65%);
+      box-shadow:
+        0 30px 60px -25px rgba(0,0,0,0.75),
+        inset 0 1px 0 rgba(255,255,255,0.12),
+        inset 0 -6px 14px rgba(0,0,0,0.35);
+      position:relative;
+      border:1px solid var(--chassis-edge);
+      color:var(--paper-ink);
+    }
+    .screw{
+      position:absolute;
+      width:9px;height:9px;
+      border-radius:50%;
+      background:radial-gradient(circle at 35% 30%, #cfd4cf, #6c716c 55%, #33362f);
+      box-shadow:0 1px 2px rgba(0,0,0,0.6);
+    }
+    .screw.tl{top:10px;left:10px;}
+    .screw.tr{top:10px;right:10px;}
+    .screw.bl{bottom:10px;left:10px;}
+    .screw.br{bottom:10px;right:10px;}
+
+    /* ===== Brand plate ===== */
+    .brand-plate{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px 12px;
+      margin-bottom:10px;
+    }
+    .brand-logo{
+      flex:0 0 auto;
+      width:38px;height:38px;
+      border-radius:10px;
+      object-fit:cover;
+      border:1px solid rgba(217,169,76,0.55);
+      background:#0b1322;
+      box-shadow:0 3px 8px rgba(0,0,0,0.45);
+    }
+    .solar{
+      flex:0 0 auto;
+      width:40px;height:24px;
+      border-radius:3px;
+      background:
+        repeating-linear-gradient(90deg,#3a4a52 0 5px, #24343c 5px 6px),
+        linear-gradient(160deg,#4a5c66,#1c2a30);
+      border:1px solid #0c1417;
+      box-shadow:inset 0 0 4px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .brand-text{flex:1; min-width:0;}
+    .brand-name{
+      display:block;
+      font-family:var(--display-bn);
+      font-weight:800;
+      font-size:15.5px;
+      line-height:1.2;
+      letter-spacing:.01em;
+      color:var(--gold-bright);
+      text-shadow:0 1px 0 rgba(0,0,0,0.4);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .brand-by{
+      display:block;
+      margin-top:2px;
+      font-family:var(--display-bn);
+      font-weight:600;
+      font-size:12px;
+      color:#dce8dd;
+      opacity:.88;
+    }
+    .model-no{
+      flex:0 0 auto;
+      font-family:var(--mono);
+      font-size:10px;
+      letter-spacing:.1em;
+      color:var(--gold-bright);
+      border:1px solid var(--gold-dim);
+      border-radius:20px;
+      padding:3px 7px;
+      background:rgba(0,0,0,0.2);
+    }
+
+    /* ===== LCD screen ===== */
+    .screen-unit{
+      padding:0 8px;
+      margin-bottom:12px;
+    }
+    .lcd{
+      position:relative;
+      border-radius:10px;
+      padding:14px 16px 12px;
+      background:
+        repeating-linear-gradient(180deg, rgba(0,0,0,0.05) 0 2px, transparent 2px 4px),
+        linear-gradient(155deg, var(--lcd-bg-1), var(--lcd-bg-2));
+      border:2px solid #17241d;
+      box-shadow:
+        inset 0 3px 10px rgba(0,0,0,0.35),
+        inset 0 -2px 6px rgba(255,255,255,0.15);
+      overflow:hidden;
+    }
+    .lcd-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      font-family:var(--digital);
+      color:var(--lcd-ink);
+    }
+    .lcd-row.small{
+      font-size:12px;
+      color:var(--lcd-ink-dim);
+      letter-spacing:.06em;
+    }
+    .lcd-row.small .lcd-value{font-size:14px; font-weight:700; color:var(--lcd-ink);}
+    .lcd-row.main{
+      margin:6px 0 4px;
+      padding-top:6px;
+      border-top:1px dashed rgba(31,58,20,0.35);
+    }
+    .lcd-label{
+      text-transform:uppercase;
+      font-size:11px;
+      letter-spacing:.12em;
+    }
+    .lcd-value.big{
+      font-size:30px;
+      font-weight:700;
+      letter-spacing:.01em;
+    }
+    .lcd-row.profit{margin-top:4px;}
+    .lcd-row.profit .lcd-value{color:#2c5c1f;}
+
+    /* ===== Receipt tape ===== */
+    .tape{
+      margin:0 8px 14px;
+      background:var(--paper);
+      border:1px solid var(--paper-edge);
+      border-radius:2px;
+      padding:12px 14px 10px;
+      font-family:var(--mono);
+      font-size:12px;
+      color:var(--paper-ink);
+      position:relative;
+      box-shadow:0 6px 14px -8px rgba(0,0,0,0.5);
+    }
+    .tape::before{
+      content:"";
+      position:absolute;
+      top:-6px; left:0; right:0; height:6px;
+      background:
+        radial-gradient(circle at 6px 6px, var(--chassis-2) 3px, transparent 3.5px) repeat-x;
+      background-size:14px 12px;
+    }
+    .tape-row{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      padding:3px 0;
+      border-bottom:1px dotted var(--paper-edge);
+    }
+    .tape-row:last-child{border-bottom:none;}
+    .tape-row span{color:#5c5644;}
+    .tape-row b{font-weight:700;}
+    .tape-row.minus b{color:#a13a24;}
+    .tape-row:not(.minus) b{color:#1f6b3f;}
+
+    /* ===== Keypad ===== */
+    .keypad{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      padding:0 8px;
+    }
+    .key label{
+      display:block;
+      font-size:11.5px;
+      font-weight:700;
+      color:#d9e6da;
+      margin-bottom:5px;
+      letter-spacing:.02em;
+    }
+    .key-face{
+      position:relative;
+      display:flex;
+      align-items:center;
+      border-radius:10px;
+      background:linear-gradient(180deg, var(--key-num-1), var(--key-num-2));
+      box-shadow:
+        0 3px 0 #9a9683,
+        0 6px 10px -4px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.6);
+      border:1px solid #b6b19b;
+    }
+    .key-face .taka{
+      padding-left:12px;
+      font-family:var(--mono);
+      font-weight:700;
+      color:var(--key-num-ink);
+      opacity:.7;
+    }
+    .key-face input, .key-face select{
+      width:100%;
+      border:none;
+      background:transparent;
+      padding:11px 12px 11px 6px;
+      font-family:var(--digital);
+      font-size:16px;
+      font-weight:700;
+      color:var(--key-num-ink);
+      outline:none;
+    }
+    .key-face select{
+      padding:11px 10px;
+      font-size:15px;
+      cursor:pointer;
+    }
+    .key-face input::placeholder{color:#9a9584;}
+    .key-face.op{
+      background:linear-gradient(180deg, var(--key-op-1), var(--key-op-2));
+      border-color:#a34e18;
+      box-shadow:
+        0 3px 0 #8a4315,
+        0 6px 10px -4px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.35);
+    }
+    .key-face.op .taka{color:var(--key-op-ink); opacity:.75;}
+    .key-face.op input{color:var(--key-op-ink);}
+    .key-face.op input::placeholder{color:rgba(58,26,5,0.55);}
+
+    .key.wide{grid-column:1 / -1;}
+
+    .clear-key{
+      grid-column:1 / -1;
+      border:1px solid #7a2a1a;
+      border-radius:10px;
+      padding:12px 14px;
+      background:linear-gradient(180deg, var(--key-clear-1), var(--key-clear-2));
+      box-shadow:
+        0 3px 0 #7a2a1a,
+        0 6px 10px -4px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.3);
+      color:#fff2ea;
+      font-family:var(--display-bn);
+      font-weight:700;
+      font-size:15px;
+      letter-spacing:.06em;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      transition:transform .08s ease, box-shadow .08s ease;
+    }
+    .clear-key span{
+      font-family:var(--sans-bn);
+      font-weight:600;
+      font-size:12.5px;
+      opacity:.85;
+    }
+    .clear-key:active{
+      transform:translateY(3px);
+      box-shadow:
+        0 0 0 #7a2a1a,
+        inset 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .key-face:focus-within{
+      box-shadow:
+        0 3px 0 #9a9683,
+        0 0 0 3px rgba(217,169,76,0.55),
+        inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+    .chips{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;}
+    .chip{
+      flex:1;
+      min-width:140px;
+      border:1px solid var(--gold-dim);
+      border-radius:10px;
+      padding:9px 10px;
+      background:linear-gradient(180deg,#2f5f53,#1d4036);
+      color:var(--gold-bright);
+      font-family:var(--sans-bn);
+      font-weight:600;
+      font-size:12.5px;
+      cursor:pointer;
+      transition:filter .15s ease;
+    }
+    .chip:hover{filter:brightness(1.12);}
+    .note{margin:-4px 8px 12px;min-height:16px;font-size:12.5px;font-weight:600;color:#ffcf9e;}
+    .note.ok{color:#c4eaa9;}
+
+    @media (max-width:420px){
+      .lcd-value.big{font-size:25px;}
+      .brand-name{font-size:14.5px;}
+    }
+  </style>
+
+  <!-- Meta Pixel Code (GDS Training Hub) -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '881905844712860');
+  fbq('track', 'PageView');
+
+  document.addEventListener('click', function (e) {
+      try {
+          var a = e.target && e.target.closest ? e.target.closest('a') : null;
+          if (!a || !a.href) return;
+          if (!/wa\.me|whatsapp\.com|api\.whatsapp/i.test(a.href)) return;
+          var txt = a.href;
+          try { txt = decodeURIComponent(a.href); } catch (x) {}
+          if (/order/i.test(txt)) {
+              var m = txt.match(/[\u20B3\u09F3]\s?([\d,]+)/);
+              fbq('track', 'InitiateCheckout', m ? { value: parseFloat(m[1].replace(/,/g, '')), currency: 'BDT' } : {});
+          } else {
+              fbq('track', 'Contact');
+          }
+      } catch (err) {}
+  });
+  </script>
+  <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=881905844712860&ev=PageView&noscript=1"/></noscript>
+  <!-- End Meta Pixel Code -->
+
+  <!-- WhatsApp message tagging: adds page + traffic source to every wa.me message -->
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+      try {
+          var p = new URLSearchParams(location.search);
+          var s = p.get('src') || p.get('utm_campaign') || p.get('utm_source') || '';
+          if (!s && p.get('fbclid')) s = 'facebook';
+          try {
+              if (s) sessionStorage.setItem('gds_src', s);
+              else s = sessionStorage.getItem('gds_src') || '';
+          } catch (e) {}
+          if (!s) {
+              try {
+                  var h = document.referrer ? new URL(document.referrer).hostname : '';
+                  s = (h && h.indexOf(location.hostname) < 0) ? h : 'direct';
+              } catch (e) { s = 'direct'; }
+          }
+          var page = (location.pathname.split('/').pop() || 'index').replace('.html', '') || 'index';
+          document.querySelectorAll('a[href*="wa.me"]').forEach(function (a) {
+              try {
+                  var base = a.href.split('?')[0];
+                  var q = new URL(a.href).searchParams.get('text') || '';
+                  q += (q ? '\n\n' : '') + '(Page: ' + page + ' | Source: ' + s + ')';
+                  a.href = base + '?text=' + encodeURIComponent(q);
+              } catch (e) {}
+          });
+      } catch (err) {}
+  });
+  </script>
+</head>
+<body class="selection:bg-amber-500 selection:text-black">
+
+  <!-- Top Navbar -->
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-[#0b111e]/95 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[72px] py-2 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center space-x-3 flex-shrink-0 group">
+        <img src="assets/logo.png" alt="GDS Training Hub Logo" class="w-10 h-10 rounded-xl object-cover border border-amber-400/50 shadow-lg flex-shrink-0 group-hover:scale-105 transition-transform bg-slate-900">
+        <div class="flex flex-col justify-center">
+          <span class="text-lg sm:text-2xl font-black text-white tracking-wider whitespace-nowrap leading-tight">GDS <span class="text-amber-400">TRAINING</span> HUB</span>
+          <p class="text-[11px] text-slate-400 hidden sm:block whitespace-nowrap leading-tight mt-0.5">
+            GDS Training Hub Calculator · এয়ার টিকেটিং ফেয়ার ও কারেন্সি টুল
+          </p>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="demo.html" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          লাইভ ডেমো
+        </a>
+        <a href="index.html#pricing" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold transition whitespace-nowrap">
+          <i class="fa-solid fa-desktop text-[11px]"></i>
+          GDS সিমুলেটর
+        </a>
+        <a href="index.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold transition whitespace-nowrap">
+          <i class="fa-solid fa-house text-amber-400"></i>
+          হোম পেজ
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Header Intro -->
+  <header class="max-w-5xl mx-auto px-4 pt-8 pb-4 text-center">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold mb-3">
+      <i class="fa-solid fa-calculator"></i>
+      ১০০% ফ্রি এয়ার টিকেটিং টুল · GDS Training Hub
+    </div>
+    <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight leading-snug">
+      জিডিএস ট্রেনিং হাব <span class="text-amber-400">ক্যালকুলেটর</span>
+    </h1>
+    <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl mx-auto">
+      সহজেই হিসাব করুন এয়ার টিকেটের <strong>Net Fare</strong>, <strong>AIT (0.3%)</strong>, <strong>Commission</strong>, <strong>Purchase Price</strong>, <strong>Sell Price</strong> এবং <strong>প্রফিট মার্জিন</strong> — সাথে থাকছে কাস্টম ROE <strong>Currency Converter</strong>।
+    </p>
+  </header>
+
+  <!-- Main Calculators Grid -->
+  <main class="max-w-5xl mx-auto px-4 py-6">
+    <div class="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-7">
+
+      <!-- Net Fare Calculator -->
+      <div class="calc">
+        <span class="screw tl"></span>
+        <span class="screw tr"></span>
+        <span class="screw bl"></span>
+        <span class="screw br"></span>
+
+        <div class="brand-plate">
+          <img src="assets/logo.png" alt="GDS Training Hub" class="brand-logo">
+          <div class="brand-text">
+            <span class="brand-name">GDS Training Hub Calculator</span>
+            <span class="brand-by">Net Fare Calculator · by সাকিব</span>
+          </div>
+          <div class="solar" title="Solar Power"></div>
+          <div class="model-no">NF‑200</div>
+        </div>
+
+        <div class="screen-unit">
+          <div class="lcd">
+            <div class="lcd-row small">
+              <span class="lcd-label">Purchase</span>
+              <span class="lcd-value" id="outPurchase">৳ 0</span>
+            </div>
+            <div class="lcd-row main">
+              <span class="lcd-label">Sell Price</span>
+              <span class="lcd-value big" id="outSell">৳ 0</span>
+            </div>
+            <div class="lcd-row small profit">
+              <span class="lcd-label">প্রফিট (মার্জিন)</span>
+              <span class="lcd-value" id="outProfit">৳ 0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tape">
+          <div class="tape-row"><span>AIT ((Gross − BD/UT/E5) × 0.3%)</span><b id="outAit">৳ 0</b></div>
+          <div class="tape-row"><span>Tax (Gross − Base)</span><b id="outTax">৳ 0</b></div>
+          <div class="tape-row minus"><span id="lblComm">কমিশন ((Base + YQ/YR) × 7%)</span><b id="outComm">৳ 0</b></div>
+        </div>
+        <div class="note" id="note"></div>
+
+        <div class="keypad">
+          <div class="key"><label>Gross Fare</label><div class="key-face"><span class="taka">৳</span><input type="number" id="gross" placeholder="0" inputmode="decimal"></div></div>
+          <div class="key"><label>Base Fare</label><div class="key-face"><span class="taka">৳</span><input type="number" id="base" placeholder="0" inputmode="decimal"></div></div>
+          <div class="key"><label>কমিশন হার</label><div class="key-face"><span class="taka">%</span><input type="number" id="rate" placeholder="0" inputmode="decimal" value="7"></div></div>
+          <div class="key"><label>কমিশনযোগ্য YQ/YR</label><div class="key-face"><span class="taka">৳</span><input type="number" id="yq" placeholder="0" inputmode="decimal" value="0"></div></div>
+          <div class="key wide"><label>BD + UT + E5 (AIT থেকে বাদ)</label><div class="key-face"><span class="taka">৳</span><input type="number" id="excl" placeholder="0" inputmode="decimal"></div></div>
+          <div class="key wide"><label>মার্জিন / চার্জ যোগ করুন</label><div class="key-face op"><span class="taka">৳</span><input type="number" id="charge" placeholder="0" inputmode="decimal" value="0"></div></div>
+          <div class="chips">
+            <button type="button" class="chip" onclick="loadEx(0)">BSP উদাহরণ: SriLankan</button>
+            <button type="button" class="chip" onclick="loadEx(1)">BSP উদাহরণ: Turkish</button>
+          </div>
+          <button type="button" class="clear-key" onclick="resetAll()">AC <span>রিসেট করুন</span></button>
+        </div>
+      </div>
+
+      <!-- Currency Converter -->
+      <div class="calc conv">
+        <span class="screw tl"></span>
+        <span class="screw tr"></span>
+        <span class="screw bl"></span>
+        <span class="screw br"></span>
+        <div class="brand-plate">
+          <img src="assets/logo.png" alt="GDS Training Hub" class="brand-logo">
+          <div class="brand-text">
+            <span class="brand-name">GDS Training Hub Converter</span>
+            <span class="brand-by">Currency Converter · রেট নিজে বসান</span>
+          </div>
+          <div class="solar" title="Solar Power"></div>
+          <div class="model-no">CV‑1</div>
+        </div>
+        <div class="screen-unit">
+          <div class="lcd">
+            <div class="lcd-row small"><span class="lcd-label" id="cLbl">Result</span></div>
+            <div class="lcd-row main"><span class="lcd-value big" id="cOut">0</span></div>
+          </div>
+        </div>
+        <div class="keypad">
+          <div class="key"><label>কারেন্সি</label><div class="key-face"><select id="cur"><option>USD</option><option>EUR</option><option>GBP</option><option>SAR</option><option>AED</option><option>INR</option><option>MYR</option><option>SGD</option><option>THB</option><option>CNY</option><option>JPY</option></select></div></div>
+          <div class="key"><label id="cRateLbl">১ USD = ? টাকা</label><div class="key-face"><span class="taka">৳</span><input type="number" id="crate" placeholder="ROE" inputmode="decimal"></div></div>
+          <div class="key"><label>পরিমাণ</label><div class="key-face"><input type="number" id="camt" placeholder="0" inputmode="decimal" style="padding-left:12px"></div></div>
+          <div class="key"><label>দিক</label><div class="key-face"><select id="cdir"><option value="toBDT">বিদেশি → টাকা</option><option value="fromBDT">টাকা → বিদেশি</option></select></div></div>
+          <div class="chips"><button type="button" class="chip" onclick="useInGross()">টাকার অঙ্ক Gross-এ বসান</button></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Website Promo / CTA Banner -->
+    <section class="mt-10 max-w-4xl mx-auto bg-gradient-to-r from-slate-900 via-[#0f1a2e] to-slate-900 border border-amber-500/30 rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="text-center md:text-left">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">GDS Training Hub · এয়ার টিকেটিং প্র্যাকটিস</span>
+          <h2 class="text-xl sm:text-2xl font-black text-white">ঘরে বসেই প্র্যাকটিস করতে চান Amadeus, Galileo ও Sabre?</h2>
+          <p class="text-slate-400 text-sm mt-1.5">PC ও Android ফোনের জন্য অফলাইন/অনলাইন প্রফেশনাল GDS সিমুলেটর — কোনো মাসিক ফি ছাড়াই লাইফটাইম অ্যাক্সেস!</p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 flex-shrink-0">
+          <a href="demo.html" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition flex items-center gap-2 shadow-lg">
+            <i class="fa-solid fa-play"></i> ফ্রি লাইভ ডেমো
+          </a>
+          <a href="index.html#pricing" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition flex items-center gap-2 shadow-lg">
+            <i class="fa-solid fa-laptop-code"></i> সিমুলেটর দেখুন
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-12 bg-slate-950 border-t border-slate-800 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="assets/logo.png" alt="GDS Training Hub" class="w-8 h-8 rounded-lg object-cover border border-amber-400/40">
+        <div>
+          <span class="text-base font-black text-white">GDS <span class="text-amber-400">TRAINING</span> HUB</span>
+          <p class="text-xs text-slate-400">© 2026 GDS Training Hub. All rights reserved.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-5 text-xs sm:text-sm">
+        <a href="index.html" class="text-slate-400 hover:text-white transition">হোম পেজ</a>
+        <a href="amadeus.html" class="text-sky-400 hover:text-sky-300 transition">Amadeus</a>
+        <a href="galileo.html" class="text-emerald-400 hover:text-emerald-300 transition">Galileo</a>
+        <a href="sabre.html" class="text-rose-400 hover:text-rose-300 transition">Sabre</a>
+        <a href="https://www.youtube.com/@gdstraininghubbd" target="_blank" rel="noopener noreferrer" class="text-red-500 hover:text-red-400 font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-brands fa-youtube text-base"></i> YouTube
+        </a>
+        <a href="https://wa.me/8801674091748" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  const $=id=>document.getElementById(id);
+  const AIT_RATE=0.003;
+  const EX=[{g:48412,b:39355,r:7,yq:0,x:4899,e:45788},{g:87548,b:54989,r:7,yq:19732,x:6899,e:82560}];
+  let expected=null;
+  const val=id=>parseFloat($(id).value)||0;
+  const fmt=n=>'৳ '+(isNaN(n)?0:n).toLocaleString('en-US',{maximumFractionDigits:0});
+  function calculate(){
+    const gross=val('gross'),base=val('base'),rate=val('rate'),yq=val('yq'),excl=val('excl'),charge=val('charge');
+    const tax=gross-base;
+    const comm=Math.round((base+yq)*rate/100);
+    const ait=Math.round(Math.max(gross-excl,0)*AIT_RATE);
+    const purchase=gross-comm+ait, sell=purchase+charge;
+    $('outAit').textContent=fmt(ait); $('outTax').textContent=fmt(tax); $('outComm').textContent=fmt(comm);
+    $('lblComm').textContent='কমিশন ((Base + YQ/YR) × '+rate+'%)';
+    $('outPurchase').textContent=fmt(purchase); $('outSell').textContent=fmt(sell);
+    $('outProfit').textContent=fmt(charge)+(purchase>0?' ('+(charge/purchase*100).toFixed(1)+'%)':'');
+    let msg='',ok=false;
+    if(base>gross) msg='বেস ফেয়ার গ্রসের চেয়ে বেশি হতে পারে না';
+    else if(yq>tax||excl>tax) msg='YQ/YR বা BD+UT+E5 মোট ট্যাক্সের চেয়ে বেশি হয়ে গেছে';
+    else if(expected!==null&&purchase===expected){msg='✓ BSP রিপোর্টের ব্যালেন্স পেয়েবলের সাথে মিলেছে ('+fmt(expected)+')';ok=true;}
+    $('note').textContent=msg; $('note').className='note'+(ok?' ok':'');
+  }
+  function loadEx(i){const d=EX[i];
+    $('gross').value=d.g;$('base').value=d.b;$('rate').value=d.r;$('yq').value=d.yq;$('excl').value=d.x;$('charge').value=0;
+    calculate();expected=d.e;calculate();}
+  function resetAll(){['gross','base','yq','excl'].forEach(i=>$(i).value='');$('rate').value=7;$('charge').value=0;expected=null;calculate();}
+  ['gross','base','rate','yq','excl','charge'].forEach(i=>$(i).addEventListener('input',()=>{expected=null;calculate();}));
+
+  function convCalc(){
+    const c=$('cur').value,r=val('crate'),a=val('camt'),to=$('cdir').value==='toBDT';
+    $('cRateLbl').textContent='১ '+c+' = ? টাকা';
+    const out=to?a*r:(r?a/r:0);
+    $('cOut').textContent=to?fmt(out):c+' '+out.toLocaleString('en-US',{maximumFractionDigits:2});
+    $('cLbl').textContent=to?c+' → BDT':'BDT → '+c;
+    try{localStorage.setItem('rate_'+c,$('crate').value);}catch(e){}
+  }
+  function useInGross(){
+    if($('cdir').value!=='toBDT'||!val('crate')||!val('camt'))return;
+    $('gross').value=Math.round(val('camt')*val('crate'));expected=null;calculate();window.scrollTo({top:0,behavior:'smooth'});
+  }
+  $('cur').addEventListener('change',()=>{let v='';try{v=localStorage.getItem('rate_'+$('cur').value)||'';}catch(e){}$('crate').value=v;convCalc();});
+  ['crate','camt','cdir'].forEach(i=>$(i).addEventListener('input',convCalc));
+  $('cdir').addEventListener('change',convCalc);
+  calculate();convCalc();
+  </script>
+
+</body>
+</html>
