@@ -14,7 +14,7 @@
  */
 
 // Change this secret Master Key anytime (kept private inside Google Apps Script server)
-var ADMIN_MASTER_KEY = 'GDS-MASTER-2026';
+var ADMIN_MASTER_KEY = 'CHANGE-ME-IN-APPS-SCRIPT-ONLY';
 
 // Run this function ONCE from the Apps Script Editor toolbar (Select "authorizeMailAndSheets" -> Run)
 // to grant MailApp + SpreadsheetApp permissions!

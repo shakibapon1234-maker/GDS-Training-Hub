@@ -51,8 +51,8 @@
               '<input type="text" id="leadFullName" class="gds-input" placeholder="যেমন: মো: কামরুল হাসান" required autocomplete="name">' +
             '</div>' +
             '<div>' +
-              '<label for="leadPhoneNumber" style="display:block;font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:5px;"><i class="fa-brands fa-whatsapp" style="color:#22c55e;margin-right:3px;"></i> WhatsApp নম্বর <span style="font-size:10px;color:#475569;font-weight:400;">(ঐচ্ছিক)</span></label>' +
-              '<input type="tel" id="leadPhoneNumber" class="gds-input" placeholder="+88017... / +966..." style="border-color:#14532d;font-family:monospace;">' +
+              '<label for="leadPhoneNumber" style="display:block;font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:5px;"><i class="fa-brands fa-whatsapp" style="color:#22c55e;margin-right:3px;"></i> WhatsApp নম্বর <span style="font-size:10px;color:#475569;font-weight:400;">*</span></label>' +
+              '<input type="tel" id="leadPhoneNumber" required class="gds-input" placeholder="+88017... / +966..." style="border-color:#14532d;font-family:monospace;">' +
             '</div>' +
           '</div>' +
           /* GDS + Device cards */
@@ -240,6 +240,9 @@
     var checkedSims = Array.from(document.querySelectorAll('input[name="simChoice"]:checked')).map(function (c) { return c.value; });
     var checkedDevs = Array.from(document.querySelectorAll('input[name="deviceChoice"]:checked')).map(function (c) { return c.value; });
     if (!name) { alert('অনুগ্রহ করে আপনার পুরো নাম লিখুন।'); return; }
+    var phoneDigits = phone.replace(/[০-৯]/g, function (d) { return '০১২৩৪৫৬৭৮৯'.indexOf(d); }).replace(/[\s\-()]/g, '');
+    if (!/^\+?\d{8,15}$/.test(phoneDigits)) { alert('অনুগ্রহ করে সঠিক WhatsApp নম্বর লিখুন (দেশের বাইরে হলে কান্ট্রি কোডসহ)।'); return; }
+    phone = phoneDigits;
     if (checkedSims.length === 0) { alert('অনুগ্রহ করে অন্তত ১টি GDS নির্বাচন করুন।'); return; }
     if (checkedDevs.length === 0) { alert('অনুগ্রহ করে অন্তত ১টি ডিভাইস (PC বা Android) নির্বাচন করুন।'); return; }
     var simText = checkedSims.join(', ');
